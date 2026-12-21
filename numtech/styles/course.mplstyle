@@ -1,0 +1,40 @@
+# Global Matplotlib style of the Numerical Techniques course.
+# Edit this file to change ALL plots in ALL lectures, tests and exercises.
+# (A lecture can override it with styles/lectures/lectureNN.mplstyle.)
+
+figure.figsize      : 7.0, 4.2
+figure.dpi          : 110
+figure.facecolor    : white
+figure.autolayout   : True
+savefig.dpi         : 150
+savefig.bbox        : tight
+
+font.family         : sans-serif
+font.sans-serif     : DejaVu Sans, Arial, Helvetica
+font.size           : 12
+axes.titlesize      : 13
+axes.titleweight    : bold
+axes.labelsize      : 12
+mathtext.fontset    : cm
+
+axes.facecolor      : white
+axes.edgecolor      : 444444
+axes.linewidth      : 0.9
+axes.grid           : True
+axes.axisbelow      : True
+axes.spines.top     : False
+axes.spines.right   : False
+axes.prop_cycle     : cycler('color', ['1f4e79', 'd1495b', '2a9d8f', 'edae49', '6a4c93', '8a8a8a'])
+grid.color          : dddddd
+grid.linewidth      : 0.7
+
+lines.linewidth     : 2.2
+lines.markersize    : 7
+scatter.marker      : o
+legend.frameon      : False
+legend.fontsize     : 11
+
+xtick.labelsize     : 11
+ytick.labelsize     : 11
+
+image.cmap          : viridis

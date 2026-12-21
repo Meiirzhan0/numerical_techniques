@@ -1,0 +1,63 @@
+# Cumulative test – combines questions from several topic banks plus cross-topic questions.
+# `include` draws `count` random questions from another bank on every attempt.
+id: cumulative
+title: "Cumulative test – Optimization and Interpolation"
+lecture: null
+description: "Random selection from Lectures 1–2 plus questions that combine both topics."
+questions_per_attempt: 12
+pass_mark: 0.7
+include:
+  - bank: lecture01
+    count: 5
+  - bank: lecture02
+    count: 5
+questions:
+  - id: pump-workflow
+    topic: cross-topic
+    prompt: >
+      The efficiency of a pump was measured at five unequally spaced flow rates. You want the flow
+      rate of maximum efficiency between the measurements. Which workflow is appropriate?
+    options:
+      - text: "Fit an interpolating polynomial through the data, then maximize the polynomial with a 1-D optimization method."
+        correct: true
+        feedback: "Correct – see cross-topic Exercise X.1."
+      - text: "Apply steepest ascent directly to the table of measured values."
+        feedback: "Gradient methods need a function that can be evaluated anywhere."
+      - text: "Choose the measured point with the highest efficiency; nothing better is possible."
+        feedback: "The maximum usually lies between measurements."
+      - text: "Use random search on the five measured flow rates."
+        feedback: "Random search needs a continuous function as well."
+    explanation: "Interpolation provides a continuous model $\\eta(Q)$; any optimization method can then be applied to it."
+
+  - id: same-tool
+    topic: cross-topic
+    prompt: "Which numerical tool is used **both** in the modified-secant optimization step and in Newton's interpolating polynomial?"
+    options:
+      - text: "Finite divided differences."
+        correct: true
+        feedback: "Correct – derivative estimates in one case, polynomial coefficients in the other."
+      - text: "Random numbers."
+        feedback: "Neither method is stochastic."
+      - text: "Matrix inversion."
+        feedback: "Neither method inverts a matrix."
+      - text: "Sorting by fitness."
+        feedback: "That belongs to the genetic algorithm."
+    explanation: "$f[x_1, x_0] = \\frac{f(x_1)-f(x_0)}{x_1-x_0}$ approximates $f'$; the central differences of the secant step are the same idea."
+
+  - id: smooth-surrogate
+    topic: cross-topic
+    prompt: >
+      A temperature field is known on a 3 × 3 grid and is interpolated by quadratic Lagrange
+      polynomials in $x$ and in $y$. Steepest ascent is applied to the interpolated field. Why
+      does the modified-secant line search work well here?
+    options:
+      - text: "Along any line the interpolated field is a polynomial of low degree, so $g(h)$ is smooth and the Newton-type step converges fast."
+        correct: true
+        feedback: "Correct – along a line the biquadratic field is a polynomial in $h$ of degree ≤ 4."
+      - text: "Because interpolation removes all local maxima."
+        feedback: "An interpolant can have several local maxima."
+      - text: "Because Lagrange polynomials have zero gradient at the nodes."
+        feedback: "They do not."
+      - text: "Because the gradient of an interpolant is exact even with finite differences."
+        feedback: "Central differences are exact only for quadratics in that variable."
+    explanation: "Smooth polynomial surrogates are ideal for derivative-based optimization (cross-topic Exercise X.2)."

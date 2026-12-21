@@ -1,0 +1,95 @@
+/* =====================================================================
+   Numerical Techniques – GLOBAL notebook / slide stylesheet
+   ---------------------------------------------------------------------
+   Loaded by numtech.style.use_course_style() at the top of every
+   lecture, test and exercise notebook.  Changing this file changes the
+   look of ALL materials – no notebook has to be edited.
+   Lecture-specific overrides: styles/lectures/lectureNN.css
+   Per-slide / per-element customisation: add one of the classes below
+   (nt-*) to an HTML element in a Markdown cell, e.g.
+       <div class="nt-definition"> ... </div>
+   ===================================================================== */
+
+:root {
+  --nt-primary: #1f4e79;
+  --nt-accent: #d1495b;
+  --nt-green: #2a9d8f;
+  --nt-gold: #edae49;
+  --nt-ink: #1d232b;
+  --nt-muted: #5d6b7a;
+  --nt-soft: #eef3f8;
+  --nt-radius: 8px;
+  --nt-font: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --nt-mono: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+}
+
+/* ---------- text & headings (notebook and RISE) ---------------------- */
+.jp-RenderedMarkdown, .reveal .jp-RenderedMarkdown {
+  font-family: var(--nt-font);
+  color: var(--nt-ink);
+  line-height: 1.5;
+}
+.jp-RenderedMarkdown h1 { color: var(--nt-primary); border-bottom: 3px solid var(--nt-primary); padding-bottom: .2em; }
+.jp-RenderedMarkdown h2 { color: var(--nt-primary); }
+.jp-RenderedMarkdown h3 { color: var(--nt-accent); }
+.jp-RenderedMarkdown h4 { color: var(--nt-green); }
+.jp-RenderedMarkdown strong { color: var(--nt-primary); }
+
+/* ---------- maths ---------------------------------------------------- */
+.jp-RenderedMarkdown mjx-container[display="true"],
+.jp-RenderedLatex mjx-container[display="true"] {
+  background: var(--nt-soft);
+  border-left: 4px solid var(--nt-primary);
+  border-radius: var(--nt-radius);
+  padding: .45em .6em;
+  margin: .6em 0 !important;
+}
+
+/* ---------- tables --------------------------------------------------- */
+.jp-RenderedMarkdown table, .jp-RenderedHTMLCommon table.nt-table {
+  border-collapse: collapse;
+  margin: .5em auto;
+}
+.jp-RenderedMarkdown th, .jp-RenderedHTMLCommon table.nt-table th {
+  background: var(--nt-primary); color: white; padding: .3em .8em;
+}
+.jp-RenderedMarkdown td, .jp-RenderedHTMLCommon table.nt-table td {
+  padding: .25em .8em; border-bottom: 1px solid #d9e1ea;
+}
+
+/* ---------- code ----------------------------------------------------- */
+.jp-CodeCell .jp-InputArea-editor { border-left: 3px solid var(--nt-green); }
+.jp-CodeMirrorEditor, .cm-editor { font-family: var(--nt-mono); }
+
+/* ---------- reusable boxes (use in Markdown with <div class=...>) ---- */
+.nt-definition, .nt-note, .nt-warning, .nt-example, .nt-title {
+  border-radius: var(--nt-radius);
+  padding: .6em .9em;
+  margin: .6em 0;
+}
+.nt-definition { background: var(--nt-soft); border-left: 5px solid var(--nt-primary); }
+.nt-note       { background: #eaf6f4; border-left: 5px solid var(--nt-green); }
+.nt-warning    { background: #fdf0f1; border-left: 5px solid var(--nt-accent); }
+.nt-example    { background: #fdf6e7; border-left: 5px solid var(--nt-gold); }
+.nt-title {
+  background: linear-gradient(120deg, var(--nt-primary), #2e6fa8);
+  color: white; text-align: center; padding: 1.4em 1em;
+}
+.nt-title h1, .nt-title h2, .nt-title h3, .nt-title p { color: white !important; border: none; }
+.nt-center { text-align: center; }
+.nt-small  { font-size: 85%; color: var(--nt-muted); }
+.nt-figure-caption { text-align: center; font-size: 90%; color: var(--nt-muted); font-style: italic; }
+
+/* ---------- widgets -------------------------------------------------- */
+.widget-label, .widget-readout { font-family: var(--nt-font); font-size: 14px; }
+.jupyter-widgets.widget-slider .ui-slider .ui-slider-handle,
+.widget-slider .noUi-handle { background: var(--nt-primary) !important; border-color: var(--nt-primary) !important; }
+.nt-feedback-ok  { color: #1b7f4b; font-weight: 600; }
+.nt-feedback-bad { color: var(--nt-accent); font-weight: 600; }
+.nt-panel { border: 1px solid #d9e1ea; border-radius: var(--nt-radius); padding: .5em; }
+
+/* ---------- RISE (slideshow) specific ---------------------------------- */
+.reveal .jp-RenderedMarkdown h1 { font-size: 1.9em; }
+.reveal .jp-RenderedMarkdown h2 { font-size: 1.5em; }
+.reveal .jp-RenderedMarkdown { font-size: 1.05em; }
+.reveal .jp-OutputArea-output img { max-height: 62vh; }
