@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page not found</title>
+<script>
+  // RISE opens slideshows at  <site>/lite/rise/<notebook path>.  GitHub Pages cannot
+  // route such paths, so send them to the slideshow app with ?path=<notebook path>.
+  (function () {
+    var m = window.location.pathname.match(/^(.*\/lite\/rise)\/(.+)$/);
+    if (m && m[2] !== 'index.html') {
+      var extra = window.location.search ? '&' + window.location.search.slice(1) : '';
+      window.location.replace(m[1] + '/index.html?path=' + encodeURIComponent(decodeURIComponent(m[2])) +
+                              extra + window.location.hash);
+    }
+  })();
+</script>
+<style>body{font-family:Segoe UI,Arial,sans-serif;color:#1d232b;text-align:center;padding:4rem}</style>
+</head>
+<body>
+<h1>Page not found</h1>
+<p>The page you requested does not exist. <a href="javascript:history.back()">Go back</a>.</p>
+</body>
+</html>
