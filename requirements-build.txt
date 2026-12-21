@@ -1,0 +1,15 @@
+# Build-time requirements of the website (GitHub Actions). The browser needs none of these.
+numpy
+sympy
+matplotlib
+ipywidgets>=8
+pyyaml
+pygments
+pytest
+nbformat
+nbclient
+ipykernel
+jupyterlite-core==0.9.0
+jupyterlite-pyodide-kernel==0.9.0
+jupyterlab-rise==0.43.1
+jupyter-server

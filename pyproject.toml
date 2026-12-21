@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "numtech"
+version = "1.0.0"
+description = "Shared numerical library of the Numerical Techniques course (browser-compatible)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+# Only packages that are available in Pyodide/JupyterLite:
+dependencies = ["numpy", "sympy", "matplotlib", "ipywidgets>=8"]
+
+[project.optional-dependencies]
+dev = ["pytest", "nbformat", "nbconvert", "ipykernel", "jupyterlite-core==0.9.0",
+       "jupyterlite-pyodide-kernel==0.9.0", "jupyterlab-rise==0.43.1", "build"]
+
+[tool.setuptools]
+packages = ["numtech"]
+
+[tool.setuptools.package-data]
+numtech = ["styles/*.css", "styles/*.mplstyle", "styles/lectures/*"]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+testpaths = ["tests", "numtech/optimization.py", "numtech/interpolation.py", "numtech/symbolic.py", "numtech/exercises.py"]

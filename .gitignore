@@ -1,0 +1,11 @@
+_site/
+_build/
+lite/pypi/
+lite/.jupyterlite.doit.db
+*.egg-info/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+node_modules/
+build/
+lite/.cache/

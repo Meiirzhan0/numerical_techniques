@@ -1,0 +1,63 @@
+# Central description of the course. The website (navigation, lecture list,
+# tests, exercises, function index) is generated from this file by tools/build_site.py.
+# To add a lecture: put the notebook in content/lectures/, then add an entry below.
+
+title: Numerical Techniques for Engineers
+short_title: Numerical Techniques
+institution: Nazarbayev University
+department: Department of Mechanical and Aerospace Engineering, School of Engineering and Digital Sciences
+instructor:
+  name: Dr Dmitry Sizov
+  email: ""                       # optional
+textbook: "S. C. Chapra and R. P. Canale, Numerical Methods for Engineers, 8th ed., McGraw-Hill, 2021"
+# Used for "view source" links in the function index. Overridden in CI by GITHUB_REPOSITORY.
+repo_url: https://github.com/OWNER/numerical-techniques
+branch: main
+
+overview: >
+  The course introduces the numerical methods engineers use to solve problems that have no
+  closed-form solution: roots of equations, linear systems, optimization, curve fitting and
+  interpolation, numerical differentiation and integration, and ordinary differential equations.
+  Every lecture is an interactive Python notebook: the algorithms are written out so that you can
+  read, modify and run them, symbolic derivations are executed live with SymPy, and interactive
+  demonstrations let you explore the effect of every parameter – directly in your browser.
+
+parts:
+  - title: "Part 6 · Optimization"
+    lectures:
+      - number: 1
+        title: Multidimensional Unconstrained Optimization
+        notebook: lectures/Lecture_01_Multidimensional_Unconstrained_Optimization.ipynb
+        textbook: "§14.1–14.2"
+        summary: >
+          Direct methods (random search, a simple genetic algorithm) and gradient methods
+          (univariate search, the gradient, steepest ascent with a 1-D line search).
+        module: optimization
+        test: lecture01
+        exercises: exercises/Exercises_Lecture_01_Optimization.ipynb
+        tool: tools/Optimization_Calculator.ipynb
+  - title: "Part 7 · Curve Fitting"
+    lectures:
+      - number: 2
+        title: "Polynomial Interpolation: Newton and Lagrange Polynomials"
+        notebook: lectures/Lecture_02_Polynomial_Interpolation_Newton_and_Lagrange.ipynb
+        textbook: "§18.1–18.2"
+        summary: >
+          Linear and quadratic interpolation, finite divided differences, Newton's
+          divided-difference polynomial and its error estimate, Lagrange polynomials.
+        module: interpolation
+        test: lecture02
+        exercises: exercises/Exercises_Lecture_02_Interpolation.ipynb
+        tool: tools/Interpolation_Calculator.ipynb
+
+cross_topic:
+  test: cumulative
+  exercises: exercises/Exercises_Cross_Topic.ipynb
+
+tools:
+  - title: Optimization calculator
+    notebook: tools/Optimization_Calculator.ipynb
+    description: Maximize or minimize any f(x, y) with steepest ascent, univariate search, random search or the genetic algorithm.
+  - title: Interpolation calculator
+    notebook: tools/Interpolation_Calculator.ipynb
+    description: Newton divided-difference table, Lagrange terms, error estimate and plot for your own data.
