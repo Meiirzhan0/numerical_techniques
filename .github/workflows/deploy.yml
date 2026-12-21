@@ -56,6 +56,10 @@ jobs:
       - name: Build JupyterLite (with RISE and ipywidgets)
         run: jupyter lite build --lite-dir lite --contents "$GITHUB_WORKSPACE/_build/content" --output-dir "$GITHUB_WORKSPACE/_site/lite"
 
+      - name: Build the browser-only RISE slideshow app and add it to the site
+        run: |
+          cd rise-lite && npm ci --no-audit --no-fund && npm run build && cd ..
+          python tools/add_rise_app.py rise-lite _site/lite
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
