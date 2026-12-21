@@ -36,9 +36,18 @@ def test_lectures_are_numbered_and_have_slides():
         assert types.count("slide") >= 5, "lecture must be split into slides"
         assert nb.metadata["kernelspec"]["name"] == "python"     # Pyodide kernel in JupyterLite
         assert "use_course_style" in nb.cells[0].source           # central styling
+        assert nb.metadata["rise"].get("autorun") is True          # code runs in the slideshow
 
 
 def test_notebooks_use_shared_library():
     for nb_path in NOTEBOOKS:
         src = "\n".join(c.source for c in nbformat.read(nb_path, as_version=4).cells)
         assert "piplite.install" in src and "numtech" in src, nb_path.name
+
+
+def test_rise_app_sources_present():
+    for f in ("package.json", "package-lock.json", "rspack.config.js", "rise/package.json",
+              "rise-application/src/plugins/rise.ts"):
+        assert (ROOT / "rise-lite" / f).is_file(), f
+    assert "numtech addition" in (ROOT / "rise-lite/rise-application/src/plugins/rise.ts").read_text()
+    assert "/lite\\/rise" in (ROOT / "site" / "404.html").read_text()
