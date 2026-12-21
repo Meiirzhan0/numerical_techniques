@@ -1,0 +1,7 @@
+/* =====================================================================
+   Slideshow (RISE) additions – appended to course.css in the files
+   rise.css that RISE loads next to every presented notebook.
+   ===================================================================== */
+.reveal .jp-Notebook-footer { display: none; }              /* "Click to add a cell" */
+.reveal .jp-OutputArea-output img { max-height: 62vh; }
+.reveal .nt-title { margin-top: 1em; }
