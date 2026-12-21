@@ -3,8 +3,8 @@
     python tools/build_site.py [--out _site] [--stage _build/content] [--wheels lite/pypi]
 
 Steps
-1. stage the JupyterLite contents: copy content/ and create presentation copies
-   slides/*.ipynb (identical notebooks with RISE autolaunch switched on);
+1. stage the JupyterLite contents: copy content/ and add the slideshow stylesheets
+   (rise.css + <lecture>.css generated from numtech/styles);
 2. render the pages (home, lectures, library index, tests, exercises, quiz page)
    with site/templates/layout.html;
 3. generate the browsable function index of the numtech library (+ highlighted
@@ -22,6 +22,7 @@ import html
 import importlib
 import re
 import inspect
+import json
 import os
 import shutil
 import sys
@@ -79,8 +80,9 @@ def download(path, base=""):
     return f"{base}lite/files/{path}"
 
 
-def slides_path(nb_path: str) -> str:
-    return "slides/" + Path(nb_path).name
+def slideshow(path, base=""):
+    """Full-page RISE slideshow of a notebook (browser-only RISE app, see tools/add_rise_app.py)."""
+    return f"{base}lite/rise/index.html?path={path}"
 
 
 NAV = [("index.html", "Home"), ("lectures.html", "Lectures"), ("library.html", "Function library"),
@@ -109,18 +111,48 @@ def render(course, out: Path, name: str, page_title: str, content: str, base: st
 
 # ----------------------------------------------------------------------------- staging
 
+def join_multiline_strings(path: Path) -> None:
+    """Store sources and outputs as plain strings instead of lists of lines.
+
+    Both forms are valid nbformat, but JupyterLite (0.9) shows list-valued stream
+    outputs with stray commas between the lines, so the published copies use strings.
+    """
+    nb = json.loads(path.read_text(encoding="utf-8"))
+
+    def join(v):
+        return "".join(v) if isinstance(v, list) and all(isinstance(x, str) for x in v) else v
+
+    for cell in nb.get("cells", []):
+        cell["source"] = join(cell.get("source", ""))
+        for out in cell.get("outputs", []):
+            if "text" in out:
+                out["text"] = join(out["text"])
+            for mime, value in out.get("data", {}).items():
+                if not mime.endswith("json"):
+                    out["data"][mime] = join(value)
+    path.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def stage_content(course, content: Path, stage: Path) -> None:
+    """Copy content/ for JupyterLite and add the slideshow stylesheets.
+
+    RISE loads ``rise.css`` and ``<notebook name>.css`` from the notebook's folder:
+    rise.css = global course style + slideshow additions; <name>.css = lecture overrides.
+    """
     if stage.exists():
         shutil.rmtree(stage)
     shutil.copytree(content, stage, ignore=shutil.ignore_patterns(".ipynb_checkpoints"))
-    (stage / "slides").mkdir(exist_ok=True)
+    for nb_file in stage.rglob("*.ipynb"):
+        join_multiline_strings(nb_file)
+    styles = ROOT / "numtech" / "styles"
+    global_css = (styles / "course.css").read_text(encoding="utf-8") + "\n" + \
+        (styles / "rise.css").read_text(encoding="utf-8")
     for lec in course["lectures"]:
-        nb = nbformat.read(content / lec["notebook"], as_version=4)
-        nb.metadata.setdefault("rise", {})["autolaunch"] = True
-        nbformat.write(nb, stage / slides_path(lec["notebook"]))
-    (stage / "slides" / "README.md").write_text(
-        "Presentation copies of the lectures (generated automatically – they open directly in "
-        "RISE slideshow mode). Edit the notebooks in `lectures/`, not these copies.\n", encoding="utf-8")
+        nb_path = stage / lec["notebook"]
+        (nb_path.parent / "rise.css").write_text(global_css, encoding="utf-8")
+        override = styles / "lectures" / f"lecture{lec['number']:02d}.css"
+        if override.is_file():
+            shutil.copy(override, nb_path.with_suffix(".css"))
 
 
 # ----------------------------------------------------------------------------- pages
@@ -133,7 +165,7 @@ def lecture_card(lec, base=""):
   <h3>{lec["title"]}</h3>
   <p>{lec["summary"]}</p>
   <div class="actions">
-    <a class="btn primary" href="{lab(slides_path(nb), base)}" target="_blank" rel="noopener">▶ Slides</a>
+    <a class="btn primary" href="{slideshow(nb, base)}" target="_blank" rel="noopener">▶ Slides</a>
     <a class="btn" href="{lab(nb, base)}" target="_blank" rel="noopener">Notebook</a>
     <a class="btn" href="{download(nb, base)}" download>⬇ .ipynb</a>
     <a class="btn" href="{base}library.html#mod-{lec["module"]}">Functions</a>
@@ -200,7 +232,7 @@ def page_lectures(course, out):
         parts += f'<h2 class="part-title">{part["title"]}</h2><div class="grid">{cards}</div>'
     content = f'''
 <h1>Lectures</h1>
-<p><b>▶ Slides</b> opens the lecture directly as a RISE slideshow; <b>Notebook</b> opens the same lecture in notebook mode
+<p><b>▶ Slides</b> opens the lecture as a full-screen RISE slideshow (the code runs automatically when it opens); <b>Notebook</b> opens the same lecture in notebook mode
 (switch at any time with the RISE toolbar button or <kbd>Alt</kbd>+<kbd>R</kbd>). Run all cells first
 (<b>Run ▸ Run All Cells</b>) so that the interactive demonstrations work. Code in the slides can be edited and re-run live.</p>
 {parts}
@@ -396,6 +428,7 @@ def main():
     page_quiz(course, out)
     page_library(course, out)
     downloads(course, out, content, Path(a.wheels))
+    shutil.copy(ROOT / "site" / "404.html", out / "404.html")   # routes RISE slideshow links
     (out / ".nojekyll").write_text("")
     print(f"site written to {out}/")
 
