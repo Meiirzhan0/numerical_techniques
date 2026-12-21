@@ -1,0 +1,69 @@
+{
+  "name": "jupyterlab-rise-application",
+  "version": "0.43.1",
+  "description": "Rise Application based on JupyterLab modules.",
+  "private": true,
+  "keywords": [
+    "jupyter",
+    "jupyterlab",
+    "jupyterlab-extension"
+  ],
+  "homepage": "https://github.com/jupyterlab-contrib/rise",
+  "bugs": {
+    "url": "https://github.com/jupyterlab-contrib/rise/issues"
+  },
+  "license": "BSD-3-Clause",
+  "author": {
+    "name": "Frederic Collonval"
+  },
+  "files": [
+    "lib/**/*.{d.ts,eot,gif,html,jpg,js,js.map,json,png,svg,woff2,ttf}",
+    "style/**/*.{css,js,eot,gif,html,jpg,json,png,svg,woff2,ttf}"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "style": "style/index.css",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jupyterlab-contrib/rise.git"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@jupyterlab/application": "~4.7.0",
+    "@jupyterlab/apputils": "~4.8.0",
+    "@jupyterlab/cells": "~4.7.0",
+    "@jupyterlab/coreutils": "~6.7.0",
+    "@jupyterlab/docmanager": "~4.7.0",
+    "@jupyterlab/docregistry": "~4.7.0",
+    "@jupyterlab/mathjax-extension": "~4.7.0",
+    "@jupyterlab/notebook": "~4.7.0",
+    "@jupyterlab/rendermime-interfaces": "~3.15.0",
+    "@jupyterlab/services": "~7.7.0",
+    "@jupyterlab/settingregistry": "~4.7.0",
+    "@jupyterlab/theme-light-extension": "~4.7.0",
+    "@lumino/commands": "~2.3.4",
+    "@lumino/messaging": "~2.0.5",
+    "@lumino/signaling": "~2.1.6",
+    "@lumino/widgets": "~2.11.0",
+    "reveal.js": "^4.4.0",
+    "reveal.js-plugins": "^4.1.5"
+  },
+  "devDependencies": {
+    "typescript": "~5.5.4",
+    "@types/reveal.js": "^4.3.0"
+  },
+  "sideEffects": [
+    "style/*.css",
+    "style/index.js"
+  ],
+  "styleModule": "style/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "jupyterlab": {
+    "coreDependency": true,
+    "extension": true
+  }
+}
