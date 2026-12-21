@@ -1,0 +1,72 @@
+name: Build and deploy the course website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install build tools and the course library
+        run: |
+          pip install -r requirements-build.txt
+          pip install -e .
+
+      - name: Unit tests of the library (incl. doctests)
+        run: pytest -q
+
+      - name: Execute all notebooks (fails if any cell errors)
+        run: python tools/execute_notebooks.py content
+
+      - name: Build the library wheel for the browser (piplite)
+        run: pip wheel . --no-deps -w lite/pypi
+
+      - name: Build website pages, function index and staged contents
+        run: python tools/build_site.py --out _site --content content --stage _build/content --wheels lite/pypi
+
+      - name: Build and verify the tests
+        run: |
+          python tools/build_tests.py _site/tests
+          node tools/test_quiz_core.js _site/tests/banks
+
+      - name: Build JupyterLite (with RISE and ipywidgets)
+        run: jupyter lite build --lite-dir lite --contents "$GITHUB_WORKSPACE/_build/content" --output-dir "$GITHUB_WORKSPACE/_site/lite"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
