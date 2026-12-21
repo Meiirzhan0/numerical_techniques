@@ -1,9 +1,0 @@
-{
-  "compilerOptions": {
-    "outDir": "lib", "rootDir": "src", "target": "ES2018", "module": "esnext", "moduleResolution": "node",
-    "jsx": "react", "esModuleInterop": true, "allowSyntheticDefaultImports": true, "declaration": false,
-    "skipLibCheck": true, "strict": false, "noImplicitAny": false, "lib": ["DOM", "DOM.Iterable", "ES2019", "ES2020.Intl"],
-    "types": [], "resolveJsonModule": true
-  },
-  "include": ["src/**/*"]
-}
