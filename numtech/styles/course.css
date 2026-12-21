@@ -89,7 +89,4 @@
 .nt-panel { border: 1px solid #d9e1ea; border-radius: var(--nt-radius); padding: .5em; }
 
 /* ---------- RISE (slideshow) specific ---------------------------------- */
-.reveal .jp-RenderedMarkdown h1 { font-size: 1.9em; }
-.reveal .jp-RenderedMarkdown h2 { font-size: 1.5em; }
-.reveal .jp-RenderedMarkdown { font-size: 1.05em; }
 .reveal .jp-OutputArea-output img { max-height: 62vh; }
