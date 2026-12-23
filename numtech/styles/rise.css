@@ -5,3 +5,5 @@
 .reveal .jp-Notebook-footer { display: none; }              /* "Click to add a cell" */
 .reveal .jp-OutputArea-output img { max-height: 62vh; }
 .reveal .nt-title { margin-top: 1em; }
+.reveal .controls .navigate-up,
+.reveal .controls .navigate-down { display: none !important; }   /* only ‹ › arrows */
