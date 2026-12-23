@@ -289,11 +289,6 @@ def page_exercises(course, out):
                   f'<a class="btn" href="{download(lec["exercises"])}" download>⬇ .ipynb</a>'
                   + (f'<a class="btn" href="{classic(lec["tool"])}" target="_blank" rel="noopener">Calculator</a>'
                      if lec.get("tool") else "") + '</div></div>')
-    ct = course["cross_topic"]["exercises"]
-    cards += ('<div class="card"><span class="tag">Cross-topic</span><h3>Interpolation + Optimization</h3>'
-              '<p>Engineering problems that require interpolating measured data and optimizing the result.</p>'
-              f'<div class="actions"><a class="btn primary" href="{classic(ct)}" target="_blank" rel="noopener">Open exercises</a>'
-              f'<a class="btn" href="{download(ct)}" download>⬇ .ipynb</a></div></div>')
     content = f'''
 <h1>Exercises</h1>
 <p>Original exercises with complete worked solutions. In each notebook: run all cells, type a number in the answer box
