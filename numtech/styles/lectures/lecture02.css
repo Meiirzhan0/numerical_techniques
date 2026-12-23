@@ -1,4 +1,0 @@
-/* Lecture 2 (Polynomial interpolation) – overrides.
-   Only what differs from styles/course.css goes here. */
-:root { --nt-accent: #6a4c93; }
-.jp-RenderedMarkdown h3::before { content: "● "; color: var(--nt-gold); font-size: .8em; }
