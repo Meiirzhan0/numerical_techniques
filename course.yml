@@ -5,7 +5,7 @@
 title: Numerical Techniques for Engineers
 short_title: Numerical Techniques
 institution: Nazarbayev University
-department: Department of Mechanical and Aerospace Engineering, School of Engineering and Digital Sciences
+department: Department of Mechanical and Aerospace Engineering, School of Engineering
 instructor:
   name: Dr Dmitry Sizov
   email: ""                       # optional
@@ -251,7 +251,6 @@ parts:
 
 cross_topic:
   test: cumulative
-  exercises: exercises/Exercises_Cross_Topic.ipynb
 
 tools:
   - title: Optimization calculator
