@@ -265,8 +265,8 @@ def page_tests(course, out):
                   f'<p>Topic test – questions are drawn at random from the bank; numerical questions get new numbers on every attempt.</p>'
                   f'<div class="actions"><a class="btn primary" href="tests/quiz.html?bank={lec["test"]}">Start test</a></div></div>')
     ct = course["cross_topic"]
-    cards += ('<div class="card"><span class="tag">Cumulative</span><h3>Optimization + Interpolation</h3>'
-              '<p>Random selection from all topic tests plus questions that combine the methods.</p>'
+    cards += ('<div class="card"><span class="tag">Cumulative</span><h3>Whole course – final review</h3>'
+              '<p>20 questions drawn at random from all 23 lecture tests, plus questions that combine several methods.</p>'
               f'<div class="actions"><a class="btn primary" href="tests/quiz.html?bank={ct["test"]}">Start test</a></div></div>')
     content = f'''
 <h1>Tests</h1>
