@@ -1,0 +1,110 @@
+# Question bank – Lecture 10: LU decomposition, inverse, condition
+id: lecture10
+title: "Lecture 10 – LU Decomposition, Matrix Inverse, System Condition"
+lecture: 10
+description: "LU decomposition and substitution, inverse via LU, ill-conditioning, row-sum norm, condition number."
+questions_per_attempt: 8
+pass_mark: 0.7
+questions:
+  - id: lu-why
+    topic: LU decomposition
+    prompt: "When is LU decomposition more efficient than repeated Gauss elimination?"
+    options:
+      - text: "When the same $[A]$ is used with many different right-hand sides $\\{B\\}$"
+        correct: true
+        feedback: "Correct – the $O(n^3)$ decomposition is done once."
+      - text: "When $[A]$ changes for every $\\{B\\}$"
+        feedback: "Then each matrix must be decomposed again."
+      - text: "Never – it is always slower"
+        feedback: "Each extra right-hand side costs only $O(n^2)$."
+      - text: "Only for $2\\times2$ systems"
+        feedback: "It pays off especially for large systems."
+    explanation: "Decomposition: $\\tfrac{2}{3}n^3$ flops once; substitution: $2n^2$ flops per right-hand side."
+
+  - id: lu-steps
+    topic: LU decomposition
+    prompt: "After $[A] = [L][U]$, the solution for a given $\\{B\\}$ is found by"
+    options:
+      - text: "forward substitution $[L]\\{D\\} = \\{B\\}$, then back substitution $[U]\\{X\\} = \\{D\\}$"
+        correct: true
+        feedback: "Correct."
+      - text: "back substitution $[L]\\{D\\} = \\{B\\}$, then forward substitution $[U]\\{X\\} = \\{D\\}$"
+        feedback: "$[L]$ is lower triangular: solve it from the top (forward)."
+      - text: "inverting $[L]$ and $[U]$ explicitly"
+        feedback: "Not needed."
+      - text: "Gauss elimination on $[L][U]$"
+        feedback: "That would waste the decomposition."
+    explanation: "Eqs. (10.8) and (10.4)."
+
+  - generator: lu_factor_value
+    id: gen-lu
+    topic: LU decomposition
+    variants: 8
+    seed: 101
+
+  - id: inverse-columns
+    topic: matrix inverse
+    prompt: "The first column of $[A]^{-1}$ is obtained by solving"
+    options:
+      - text: "$[A]\\{X\\} = \\{1, 0, \\dots, 0\\}^T$"
+        correct: true
+        feedback: "Correct."
+      - text: "$[A]\\{X\\} = \\{1, 1, \\dots, 1\\}^T$"
+        feedback: "Use the unit vector."
+      - text: "$[A]^T\\{X\\} = \\{0, \\dots, 0\\}^T$"
+        feedback: "The zero vector gives the zero solution."
+      - text: "$[L]\\{X\\} = \\{1, 0, \\dots, 0\\}^T$ only"
+        feedback: "Both substitution steps are needed."
+    explanation: "Column $j$ of the inverse solves $[A]\\{x_j\\} = \\{e_j\\}$; one LU decomposition serves all columns."
+
+  - id: ill-conditioned
+    topic: condition
+    prompt: "A system is **ill-conditioned** if"
+    options:
+      - text: "small changes in the coefficients cause large changes in the solution"
+        correct: true
+        feedback: "Correct."
+      - text: "it has no solution"
+        feedback: "That is a singular system."
+      - text: "it has more than 100 equations"
+        feedback: "Size alone does not decide."
+      - text: "its coefficients are negative"
+        feedback: "Signs do not matter."
+    explanation: "Hilbert matrices are classic examples."
+
+  - generator: row_sum_norm_value
+    id: gen-norm
+    topic: condition
+    variants: 8
+    seed: 102
+
+  - id: cond-digits
+    topic: condition
+    prompt: "$\\mathrm{Cond}[A] = 10^3$ and the coefficients are known to 7 significant digits. The solution can be trusted to about"
+    options:
+      - text: "4 digits"
+        correct: true
+        feedback: "Correct: $7 - 3$."
+      - text: "7 digits"
+        feedback: "The condition number amplifies relative errors."
+      - text: "10 digits"
+        feedback: "Accuracy cannot improve."
+      - text: "3 digits"
+        feedback: "Subtract $\\log_{10}\\mathrm{Cond}$ from 7."
+    explanation: "$\\|\\Delta X\\|/\\|X\\| \\le \\mathrm{Cond}[A]\\,\\|\\Delta A\\|/\\|A\\|$, i.e. errors up to $10^{c-t}$."
+
+  - id: hilbert-cond
+    topic: condition
+    prompt: "The scaled row-sum condition number of the $3\\times3$ Hilbert matrix is about"
+    verify: "round(LA.condition_number([[1, 1/2, 1/3], [1/2, 1/3, 1/4], [1/3, 1/4, 1/5]]), 1)"
+    options:
+      - text: "451.2"
+        correct: true
+        feedback: "Correct – far greater than 1."
+      - text: "18.0"
+        feedback: "That is the masses-on-springs matrix."
+      - text: "1.0"
+        feedback: "Only for perfectly conditioned (e.g. orthogonal) matrices."
+      - text: "3.0"
+        feedback: "Compute $\\|A\\|\\,\\|A^{-1}\\|$."
+    explanation: "Scaled matrix norm 1.83 × inverse norm ≈ 246 ⇒ 451.2."

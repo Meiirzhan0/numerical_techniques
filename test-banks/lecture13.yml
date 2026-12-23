@@ -1,0 +1,98 @@
+# Question bank – Lecture 13: Multidimensional constrained optimization
+id: lecture13
+title: "Lecture 13 – Multidimensional Constrained Optimization"
+lecture: 13
+description: "Penalty functions, genetic algorithm with penalties, geometric and mechanical examples."
+questions_per_attempt: 6
+pass_mark: 0.7
+questions:
+  - id: penalty-idea
+    topic: penalty functions
+    prompt: "A penalty function in constrained optimization"
+    options:
+      - text: "makes the objective less optimal when constraints are approached or violated"
+        correct: true
+        feedback: "Correct."
+      - text: "removes the constraints from the problem exactly"
+        feedback: "It replaces them by a modified objective."
+      - text: "is only possible for linear problems"
+        feedback: "It works for any objective."
+      - text: "requires derivatives of the constraints"
+        feedback: "Direct methods with penalties need no derivatives."
+    explanation: "The search is discouraged from violating the constraints."
+
+  - id: penalty-sign
+    topic: penalty functions
+    prompt: "When **maximizing** $f$ with the equality constraint $g(\\mathbf x) = 0$, a suitable penalized fitness is"
+    options:
+      - text: "$f(\\mathbf x) - k\\,|g(\\mathbf x)|$, $k > 0$"
+        correct: true
+        feedback: "Correct."
+      - text: "$f(\\mathbf x) + k\\,|g(\\mathbf x)|$"
+        feedback: "That rewards violations."
+      - text: "$f(\\mathbf x)\\,g(\\mathbf x)$"
+        feedback: "No."
+      - text: "$f(\\mathbf x) - k$"
+        feedback: "A constant does not depend on the violation."
+    explanation: "The larger the violation, the lower the fitness."
+
+  - id: chain
+    topic: application
+    prompt: "In the chain problem ($n$ unit segments enclosing a maximum area), which quantity is penalized?"
+    options:
+      - text: "the deviation of the closing segment's length from 1"
+        correct: true
+        feedback: "Correct: $-k|l_n - 1|$."
+      - text: "the polygon area"
+        feedback: "The area is the objective."
+      - text: "the number of segments"
+        feedback: "It is fixed."
+      - text: "the angles"
+        feedback: "They are the design variables."
+    explanation: "$n - 1$ angles define $n - 1$ segments; the closing segment must also have unit length."
+
+  - id: polygon
+    topic: application
+    prompt: "The maximum area enclosed by 15 unit segments (regular 15-gon) is about"
+    verify: "round(O.regular_polygon_area(15), 4)"
+    options:
+      - text: "17.6424"
+        correct: true
+        feedback: "Correct: $n/(4\\tan(\\pi/n))$."
+      - text: "15.0"
+        feedback: "That is the perimeter."
+      - text: "17.9049"
+        feedback: "That is the area of a circle with circumference 15."
+      - text: "14.0"
+        feedback: "No."
+    explanation: "$A = 15/(4\\tan 12°) = 17.6424$; the GA champion reached about 17.59."
+
+  - id: throw-multi
+    topic: application
+    prompt: "Why does the unconstrained stone-throwing problem have infinitely many solutions?"
+    options:
+      - text: "Many (angle, speed) pairs produce trajectories through the target."
+        correct: true
+        feedback: "Correct."
+      - text: "Because drag is neglected."
+        feedback: "Drag is included."
+      - text: "Because the GA is random."
+        feedback: "The non-uniqueness is a property of the problem."
+      - text: "Because the target is moving."
+        feedback: "It is fixed."
+    explanation: "A steeper throw needs a smaller speed, a flatter one a larger speed."
+
+  - id: black-box
+    topic: application
+    prompt: "In the stone-throwing problem, each fitness evaluation requires"
+    options:
+      - text: "a numerical solution of the nonlinear equations of motion and a 1-D minimization of the distance"
+        correct: true
+        feedback: "Correct – a true black-box function."
+      - text: "an analytical formula for the trajectory"
+        feedback: "With quadratic drag there is none."
+      - text: "the gradient of the trajectory"
+        feedback: "The GA needs no derivatives."
+      - text: "solving a linear system"
+        feedback: "No."
+    explanation: "RK integration until impact, then golden-section search for the closest approach."

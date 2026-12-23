@@ -1,0 +1,189 @@
+# Question bank – Lecture 16: Polynomial interpolation (Newton and Lagrange)
+# (format: see README.md in this folder)
+id: lecture16
+title: "Lecture 16 – Polynomial Interpolation: Newton and Lagrange"
+lecture: 16
+description: "Linear/quadratic interpolation, divided differences, Newton and Lagrange polynomials, error estimates."
+questions_per_attempt: 10
+pass_mark: 0.7
+questions:
+  - id: uniqueness
+    topic: polynomial interpolation
+    prompt: "Through $n + 1$ data points with distinct $x$ values there is"
+    options:
+      - text: "exactly one polynomial of order at most $n$."
+        correct: true
+        feedback: "Correct – the interpolating polynomial is unique."
+      - text: "exactly one polynomial of order $n + 1$."
+        feedback: "Order $n+1$ has $n+2$ coefficients: infinitely many such polynomials pass through the points."
+      - text: "infinitely many polynomials of order $n$."
+        feedback: "The $n+1$ conditions determine the $n+1$ coefficients uniquely."
+      - text: "no polynomial unless the points are equally spaced."
+        feedback: "Spacing does not matter, only distinct $x$ values."
+    explanation: "The $n+1$ interpolation conditions form a linear system for $a_0,\\dots,a_n$ whose (Vandermonde) matrix is non-singular for distinct nodes."
+
+  - id: interp-vs-regression
+    topic: polynomial interpolation
+    prompt: "What distinguishes **interpolation** from regression?"
+    options:
+      - text: "The interpolating function passes exactly through every data point."
+        correct: true
+        feedback: "Correct."
+      - text: "Interpolation always uses straight lines."
+        feedback: "Any order can be used."
+      - text: "Interpolation minimizes the sum of squared residuals."
+        feedback: "That is least-squares regression."
+      - text: "Interpolation can only be used for equally spaced data."
+        feedback: "Newton and Lagrange polynomials work with arbitrary spacing."
+    explanation: "Interpolation is appropriate for precise data; for noisy data regression is preferred."
+
+  - generator: linear_interpolation_value
+    id: gen-linear
+    topic: linear interpolation
+    variants: 8
+    seed: 2
+
+  - id: ln2-error
+    topic: linear interpolation
+    prompt: "Estimating $\\ln 2$ by linear interpolation between $\\ln 1 = 0$ and $\\ln 4 = 1.386294$ gives"
+    verify: "round(I.linear_interp((1, 0), (4, math.log(4)), 2), 4)"
+    options:
+      - text: "0.4621"
+        correct: true
+        feedback: "Correct – the true relative error is 33.3 %."
+      - text: "0.3584"
+        feedback: "That is the estimate from the wider interval [1, 6]."
+      - text: "0.6931"
+        feedback: "That is the true value."
+      - text: "0.5658"
+        feedback: "That is the quadratic estimate that also uses the point $x = 6$."
+    explanation: "$f_1(2) = 0 + \\frac{1.386294 - 0}{4 - 1}(2 - 1) = 0.462098$; the straight line lies below the concave curve."
+
+  - generator: second_divided_difference
+    id: gen-fdd2
+    topic: divided differences
+    variants: 8
+    seed: 4
+
+  - id: newton-add-point
+    topic: Newton polynomial
+    prompt: "A new data point is added to a Newton interpolating polynomial of order $n$. What has to be recomputed?"
+    options:
+      - text: "Only one new coefficient $b_{n+1}$; the existing terms stay unchanged."
+        correct: true
+        feedback: "Correct – this is a practical advantage of the Newton form."
+      - text: "All coefficients from scratch."
+        feedback: "Not for the Newton form (it is the case for the expanded form)."
+      - text: "Only $b_0$."
+        feedback: "$b_0 = f(x_0)$ does not change."
+      - text: "Nothing – the polynomial already passes through the new point."
+        feedback: "Only by accident."
+    explanation: "$f_{n+1}(x) = f_n(x) + b_{n+1}(x-x_0)\\cdots(x-x_n)$ with $b_{n+1} = f[x_{n+1},\\dots,x_0]$ – this extra term is also the error estimate of $f_n$."
+
+  - id: error-estimate-formula
+    topic: error analysis
+    prompt: "With an additional point $x_{n+1}$, the error of the $n$th-order interpolating polynomial is estimated as"
+    options:
+      - text: "$R_n \\approx f[x_{n+1}, x_n, \\dots, x_0]\\,(x-x_0)(x-x_1)\\cdots(x-x_n)$"
+        correct: true
+        feedback: "Correct."
+      - text: "$R_n \\approx f[x_{n+1}, x_n, \\dots, x_0]\\,(x-x_0)(x-x_1)\\cdots(x-x_{n+1})$"
+        feedback: "The product stops at $(x - x_n)$."
+      - text: "$R_n \\approx f(x_{n+1}) - f_n(x_{n+1})$"
+        feedback: "That is the error at the extra node, not at $x$."
+      - text: "$R_n = 0$ because the polynomial passes through all points"
+        feedback: "It passes through the nodes; between them there is an error."
+    explanation: "The divided difference $f[x_{n+1},\\dots,x_0]$ approximates $f^{(n+1)}(\\xi)/(n+1)!$ in the exact remainder formula."
+
+  - generator: newton_error_estimate
+    id: gen-error
+    topic: error analysis
+    variants: 6
+    seed: 8
+
+  - id: same-magnitude
+    topic: error analysis
+    prompt: >
+      For the quadratic estimate of $\ln 2$ the error estimate is $R_2 \approx 0.063$ while the true
+      error is $0.127$. How should this be interpreted?
+    options:
+      - text: "The estimate is useful: it has the same order of magnitude as the true error."
+        correct: true
+        feedback: "Correct – the ratio is about 2."
+      - text: "The estimate is useless because it differs from the true error by 50 %."
+        feedback: "Error estimates are judged by order of magnitude."
+      - text: "The quadratic interpolation must contain a programming error."
+        feedback: "Both numbers are correct; $R_2$ is only an estimate."
+      - text: "The true error must be wrong because it is larger than the estimate."
+        feedback: "An estimate can be smaller or larger than the true error."
+    explanation: "Two numbers are usually considered of the same order of magnitude when their ratio is within a factor of about 10."
+
+  - id: lagrange-kronecker
+    topic: Lagrange polynomial
+    prompt: "The Lagrange basis polynomial $L_i(x)$ evaluated at the node $x_j$ equals"
+    options:
+      - text: "1 if $j = i$ and 0 otherwise."
+        correct: true
+        feedback: "Correct."
+      - text: "$f(x_j)$"
+        feedback: "That is $L_j(x_j) f(x_j)$, a term of the sum."
+      - text: "$1/(n+1)$ for every $j$."
+        feedback: "The basis polynomials sum to 1, but each one is 1 or 0 at the nodes."
+      - text: "0 for every $j$."
+        feedback: "Then the sum could not reproduce the data."
+    explanation: "$L_i(x) = \\prod_{j\\ne i}\\frac{x-x_j}{x_i-x_j}$ vanishes at every other node and equals 1 at $x_i$; hence $\\sum L_i(x) f(x_i)$ interpolates."
+
+  - id: basis-figure
+    topic: interpretation of graphs
+    image: img/l2_basis.png
+    prompt: "The figure shows one Lagrange basis polynomial for the nodes $x = 0, 1, 2, 3$ (marked). Which one?"
+    options:
+      - text: "$L_2(x)$"
+        correct: true
+        feedback: "Correct – it equals 1 at $x_2 = 2$ and 0 at the other nodes."
+      - text: "$L_0(x)$"
+        feedback: "$L_0$ equals 1 at $x = 0$."
+      - text: "$L_1(x)$"
+        feedback: "$L_1$ equals 1 at $x = 1$."
+      - text: "$L_3(x)$"
+        feedback: "$L_3$ equals 1 at $x = 3$."
+    explanation: "Read the value of the curve at the nodes: 1 at exactly one node identifies the index."
+
+  - generator: lagrange_quadratic_value
+    id: gen-lagrange
+    topic: Lagrange polynomial
+    variants: 8
+    seed: 6
+
+  - id: newton-vs-lagrange
+    topic: Newton vs Lagrange
+    prompt: "Newton's and Lagrange's interpolating polynomials through the same $n+1$ points"
+    options:
+      - text: "are the same polynomial written in different forms."
+        correct: true
+        feedback: "Correct – uniqueness; in the lecture `simplify(newton - lagrange)` gives 0."
+      - text: "agree only at the data points."
+        feedback: "They agree everywhere."
+      - text: "differ: Lagrange is always more accurate."
+        feedback: "They are identical, so the accuracy is identical."
+      - text: "differ: Newton requires equally spaced data."
+        feedback: "Neither requires equal spacing."
+    explanation: "Differences are only computational: Newton's form is convenient for adding points and estimating errors; Lagrange's is simple to program for a fixed set of points."
+
+  - id: runge
+    topic: convergence
+    image: img/l2_runge.png
+    prompt: >
+      The figure shows $f(x) = 1/(1+16x^2)$ and its interpolating polynomial through 13 equally
+      spaced nodes. What does it illustrate?
+    options:
+      - text: "High-order interpolation on equally spaced nodes can oscillate strongly near the ends of the interval."
+        correct: true
+        feedback: "Correct – the Runge phenomenon."
+      - text: "The polynomial does not pass through the nodes."
+        feedback: "It does pass through all of them."
+      - text: "Higher order always reduces the error everywhere."
+        feedback: "The picture shows the opposite near the ends."
+      - text: "The Lagrange form is unstable but the Newton form would not oscillate."
+        feedback: "Both forms represent the same polynomial."
+    explanation: "Use lower-order (piecewise) interpolation, or nodes clustered near the ends (Chebyshev nodes) – see Exercise 16.5."

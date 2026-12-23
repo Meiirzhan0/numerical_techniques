@@ -30,8 +30,7 @@ parts:
         notebook: lectures/Lecture_01_Course_Introduction.ipynb
         textbook: "§1.1"
         summary: >
-          Course aims, organisation and resources; mathematical models; the falling
-          parachutist solved analytically and with Euler's method; accuracy vs. cost.
+          Course aims, organisation and resources; mathematical models; the falling parachutist solved analytically and with Euler's method; accuracy vs. cost.
         module: odes
         test: lecture01
         exercises: exercises/Exercises_Lecture_01_Course_Introduction.ipynb
@@ -42,8 +41,7 @@ parts:
         notebook: lectures/Lecture_02_Programming_Styles_and_Error_Definitions.ipynb
         textbook: "§3.3"
         summary: >
-          Procedural vs. functional vs. vectorized code; map, zip, enumerate, nest; significant
-          figures, accuracy and precision; true and approximate errors; stopping criterion.
+          Procedural vs. functional vs. vectorized code; map, zip, enumerate, nest; significant figures, accuracy and precision; true and approximate errors; stopping criterion.
         module: [functional, accuracy]
         test: lecture02
         exercises: exercises/Exercises_Lecture_02_Errors.ipynb
@@ -52,8 +50,7 @@ parts:
         notebook: lectures/Lecture_03_Round-off_and_Truncation_Errors_Taylor_Series.ipynb
         textbook: "§3.4, 4.1–4.2"
         summary: >
-          Number representation and round-off; Taylor's theorem and series; truncation errors
-          of finite-difference derivatives; the total numerical error.
+          Number representation and round-off; Taylor's theorem and series; truncation errors of finite-difference derivatives; the total numerical error.
         module: accuracy
         test: lecture03
         exercises: exercises/Exercises_Lecture_03_Taylor_Series.ipynb
@@ -64,37 +61,193 @@ parts:
         notebook: lectures/Lecture_04_Root_Finding_Bisection_Method.ipynb
         textbook: "§5.1–5.2"
         summary: >
-          Roots of equations; graphical method; the bisection algorithm (procedural and functional
-          implementations); error bound and number of iterations.
+          Roots of equations; graphical method; the bisection algorithm (procedural and functional implementations); error bound and number of iterations.
         module: roots
         test: lecture04
         exercises: exercises/Exercises_Lecture_04_Bisection.ipynb
+      - number: 5
+        title: "Root Finding: Modified Bisection, False Position"
+        notebook: lectures/Lecture_05_Root_Finding_False_Position.ipynb
+        textbook: "§5.2–5.3"
+        summary: >
+          Bisection with fewer function calls; the false-position method, its one-sidedness and the modified false-position method.
+        module: roots
+        test: lecture05
+        exercises: exercises/Exercises_Lecture_05_False_Position.ipynb
+      - number: 6
+        title: "Root Finding: Open Methods"
+        notebook: lectures/Lecture_06_Root_Finding_Open_Methods.ipynb
+        textbook: "§6.1–6.3"
+        summary: >
+          Simple fixed-point iteration and its convergence; the Newton–Raphson method; the secant and modified secant methods.
+        module: roots
+        test: lecture06
+        exercises: exercises/Exercises_Lecture_06_Open_Methods.ipynb
+      - number: 7
+        title: "Open Methods: Divergence, Multiple Roots, Nonlinear Systems"
+        notebook: lectures/Lecture_07_Open_Methods_Multiple_Roots_Nonlinear_Systems.ipynb
+        textbook: "§6.5–6.6"
+        summary: >
+          Pitfalls of open methods; multiple roots and the modified Newton–Raphson method; Newton's method for systems of nonlinear equations.
+        module: roots
+        test: lecture07
+        exercises: exercises/Exercises_Lecture_07_Multiple_Roots_Systems.ipynb
+  - title: "Part 4 · Linear Algebraic Systems"
+    lectures:
+      - number: 8
+        title: "Linear Algebraic Systems: Iterative Methods, Matrices, Gauss Elimination"
+        notebook: lectures/Lecture_08_Linear_Systems_Iterative_Methods_Gauss_Elimination.ipynb
+        textbook: "PT3.2, §9.2, 11.2"
+        summary: >
+          Matrix notation; Jacobi and Gauss–Seidel iteration and diagonal dominance; naive Gauss elimination with back substitution; operation counts.
+        module: linalg
+        test: lecture08
+        exercises: exercises/Exercises_Lecture_08_Gauss_Elimination.ipynb
+      - number: 9
+        title: "Linear Systems (cont.): Pivoting, Gauss–Jordan, Nonlinear Systems"
+        notebook: lectures/Lecture_09_Linear_Systems_Pivoting_Gauss_Jordan_Nonlinear_Systems.ipynb
+        textbook: "§9.3–9.4, 9.6"
+        summary: >
+          Pitfalls of elimination; partial pivoting and scaling; the Gauss–Jordan method; nonlinear systems revisited.
+        module: [linalg, roots]
+        test: lecture09
+        exercises: exercises/Exercises_Lecture_09_Pivoting_Gauss_Jordan.ipynb
+      - number: 10
+        title: "LU Decomposition, Matrix Inverse, System Condition"
+        notebook: lectures/Lecture_10_LU_Decomposition_Inverse_Condition.ipynb
+        textbook: "§10.1–10.3"
+        summary: >
+          LU decomposition from Gauss elimination; forward and back substitution; the matrix inverse; vector and matrix norms; the condition number.
+        module: linalg
+        test: lecture10
+        exercises: exercises/Exercises_Lecture_10_LU_Condition.ipynb
   - title: "Part 5 · Optimization"
     lectures:
+      - number: 11
+        title: "Optimization: One-Dimensional Unconstrained Case"
+        notebook: lectures/Lecture_11_Optimization_One_Dimensional.ipynb
+        textbook: "§13.1, 13.3"
+        summary: >
+          Optimization problems; golden-section search; Newton's method for optima; library routines.
+        module: optimization
+        test: lecture11
+        exercises: exercises/Exercises_Lecture_11_One_Dimensional_Optimization.ipynb
       - number: 12
-        title: Multidimensional Unconstrained Optimization
+        title: "Multidimensional Unconstrained Optimization"
         notebook: lectures/Lecture_12_Multidimensional_Unconstrained_Optimization.ipynb
         textbook: "§14.1–14.2"
         summary: >
-          Direct methods (random search, a simple genetic algorithm) and gradient methods
-          (univariate search, the gradient, steepest ascent with a 1-D line search).
+          Direct methods (random search, a simple genetic algorithm) and gradient methods (univariate search, the gradient, steepest ascent with a 1-D line search).
         module: optimization
         test: lecture12
         exercises: exercises/Exercises_Lecture_12_Optimization.ipynb
         tool: tools/Optimization_Calculator.ipynb
+      - number: 13
+        title: "Multidimensional Constrained Optimization"
+        notebook: lectures/Lecture_13_Multidimensional_Constrained_Optimization.ipynb
+        textbook: "§15.2"
+        summary: >
+          Constraints and penalty ideas; a chain of rods enclosing the largest area solved with a genetic algorithm and with library optimizers.
+        module: optimization
+        test: lecture13
+        exercises: exercises/Exercises_Lecture_13_Constrained_Optimization.ipynb
   - title: "Part 6 · Curve Fitting"
     lectures:
       - number: 14
+        title: "Curve Fitting: Statistics, Linear Least-Squares Regression"
+        notebook: lectures/Lecture_14_Curve_Fitting_Statistics_Linear_Regression.ipynb
+        textbook: "§17.1"
+        summary: >
+          Regression vs. interpolation; mean, standard deviation, normal distribution; linear least-squares fit, r² and standard error; outliers and Cook's distance.
+        module: regression
+        test: lecture14
+        exercises: exercises/Exercises_Lecture_14_Linear_Regression.ipynb
+      - number: 15
+        title: "Polynomial, Multiple Linear and Nonlinear Regression"
+        notebook: lectures/Lecture_15_Polynomial_Multiple_Nonlinear_Regression.ipynb
+        textbook: "§17.2–17.5"
+        summary: >
+          Linearization of nonlinear models; polynomial and multiple linear regression via normal equations; general linear least squares; nonlinear regression.
+        module: regression
+        test: lecture15
+        exercises: exercises/Exercises_Lecture_15_Nonlinear_Regression.ipynb
+      - number: 16
         title: "Polynomial Interpolation: Newton and Lagrange Polynomials"
-        notebook: lectures/Lecture_14_Polynomial_Interpolation_Newton_and_Lagrange.ipynb
+        notebook: lectures/Lecture_16_Polynomial_Interpolation_Newton_and_Lagrange.ipynb
         textbook: "§18.1–18.2"
         summary: >
-          Linear and quadratic interpolation, finite divided differences, Newton's
-          divided-difference polynomial and its error estimate, Lagrange polynomials.
+          Linear and quadratic interpolation, finite divided differences, Newton's divided-difference polynomial and its error estimate, Lagrange polynomials.
         module: interpolation
-        test: lecture14
-        exercises: exercises/Exercises_Lecture_14_Interpolation.ipynb
+        test: lecture16
+        exercises: exercises/Exercises_Lecture_16_Interpolation.ipynb
         tool: tools/Interpolation_Calculator.ipynb
+      - number: 17
+        title: "More on Polynomial Interpolation, Spline Interpolation"
+        notebook: lectures/Lecture_17_Spline_Interpolation.ipynb
+        textbook: "§18.4–18.6"
+        summary: >
+          Runge's phenomenon; inverse interpolation; extrapolation; linear, quadratic and cubic splines; library interpolation in 1-D and 2-D.
+        module: [splines, interpolation]
+        test: lecture17
+        exercises: exercises/Exercises_Lecture_17_Splines.ipynb
+      - number: 18
+        title: "Introduction to Fourier Approximation"
+        notebook: lectures/Lecture_18_Fourier_Approximation.ipynb
+        textbook: "§19.1–19.3"
+        summary: >
+          Sinusoids; least-squares fit of a sinusoid; continuous Fourier series in real and complex form; line spectra.
+        module: fourier
+        test: lecture18
+        exercises: exercises/Exercises_Lecture_18_Fourier_Series.ipynb
+      - number: 19
+        title: "Fourier Integral and Transform, DFT and FFT"
+        notebook: lectures/Lecture_19_Fourier_Transform_DFT_FFT.ipynb
+        textbook: "§19.4–19.6"
+        summary: >
+          From the Fourier series to the Fourier integral; the discrete Fourier transform; sampling, Nyquist frequency and aliasing; the fast Fourier transform.
+        module: fourier
+        test: lecture19
+        exercises: exercises/Exercises_Lecture_19_DFT_FFT.ipynb
+  - title: "Part 7 · Numerical Integration and Differentiation"
+    lectures:
+      - number: 20
+        title: "Newton–Cotes Integration Formulas"
+        notebook: lectures/Lecture_20_Newton_Cotes_Integration.ipynb
+        textbook: "§21.1–21.3"
+        summary: >
+          Trapezoidal rule and its error; multiple-application trapezoidal rule; Simpson's 1/3 and 3/8 rules; a general equal-segment integrator; unequal segments.
+        module: integration
+        test: lecture20
+        exercises: exercises/Exercises_Lecture_20_Newton_Cotes.ipynb
+      - number: 21
+        title: "Integration of Equations, Numerical Differentiation"
+        notebook: lectures/Lecture_21_Integration_of_Equations_Numerical_Differentiation.ipynb
+        textbook: "§22.2, 23.1–23.4"
+        summary: >
+          Richardson extrapolation and the Romberg idea; high-accuracy finite-difference formulas; Richardson extrapolation for derivatives; derivatives of unequally spaced data.
+        module: integration
+        test: lecture21
+        exercises: exercises/Exercises_Lecture_21_Richardson_Differentiation.ipynb
+  - title: "Part 8 · Ordinary Differential Equations"
+    lectures:
+      - number: 22
+        title: "Runge–Kutta Methods"
+        notebook: lectures/Lecture_22_Runge_Kutta_Methods.ipynb
+        textbook: "§25.1, 25.3"
+        summary: >
+          Euler's method and its error analysis; the general Runge–Kutta form; second-order methods (Heun, midpoint, Ralston); the classical fourth-order method.
+        module: odes
+        test: lecture22
+        exercises: exercises/Exercises_Lecture_22_Runge_Kutta.ipynb
+      - number: 23
+        title: "Adaptive Runge–Kutta Methods, Systems of ODEs"
+        notebook: lectures/Lecture_23_Adaptive_RK_Systems_of_ODEs.ipynb
+        textbook: "§25.4–25.5"
+        summary: >
+          Step halving and adaptive step-size control; systems of first-order ODEs; higher-order ODEs as systems; library ODE solvers.
+        module: odes
+        test: lecture23
+        exercises: exercises/Exercises_Lecture_23_Adaptive_RK_Systems.ipynb
 
 cross_topic:
   test: cumulative

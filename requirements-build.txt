@@ -1,6 +1,7 @@
 # Build-time requirements of the website (GitHub Actions). The browser needs none of these.
 numpy
 sympy
+scipy
 matplotlib
 ipywidgets>=8
 pyyaml

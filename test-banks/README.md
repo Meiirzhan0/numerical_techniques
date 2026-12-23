@@ -11,7 +11,7 @@ description: "…"
 questions_per_attempt: 10         # questions drawn at random on every attempt
 pass_mark: 0.7
 include:                          # optional: also draw questions from other banks
-  - bank: lecture14
+  - bank: lecture16
     count: 5
 questions:
   - id: unique-id                 # static question
@@ -34,4 +34,5 @@ questions:
 
 Every static question needs exactly one correct option, feedback on every option and an
 explanation. Generators compute the correct answer with `numtech`. `verify:` expressions
-can use `I` (interpolation), `O` (optimization), `R` (roots), `A` (accuracy), `np` and `math`.
+can use `I` (interpolation), `O` (optimization), `R` (roots), `A` (accuracy), `LA` (linalg),
+`RG` (regression), `D` (odes), `SPL` (splines), `FO` (fourier), `IN` (integration), `np` and `math`.

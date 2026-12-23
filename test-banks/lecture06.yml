@@ -1,0 +1,125 @@
+# Question bank – Lecture 6: Open methods
+id: lecture06
+title: "Lecture 6 – Root Finding: Open Methods"
+lecture: 6
+description: "Fixed-point iteration, Newton–Raphson, secant and modified secant methods, convergence rates."
+questions_per_attempt: 9
+pass_mark: 0.7
+questions:
+  - id: open-vs-bracket
+    topic: open methods
+    prompt: "Compared with bracketing methods, open methods"
+    options:
+      - text: "need no bracket and usually converge faster, but may diverge"
+        correct: true
+        feedback: "Correct."
+      - text: "always converge, but more slowly"
+        feedback: "That describes bracketing methods."
+      - text: "require a sign change of $f$"
+        feedback: "Only bracketing methods do."
+      - text: "need no starting value at all"
+        feedback: "At least one starting value is required."
+    explanation: "The price of speed is the risk of divergence."
+
+  - id: fp-convergence
+    topic: fixed-point iteration
+    prompt: "Simple fixed-point iteration $x_{i+1} = g(x_i)$ converges near the root if"
+    options:
+      - text: "$|g'(x)| < 1$"
+        correct: true
+        feedback: "Correct."
+      - text: "$|g'(x)| > 1$"
+        feedback: "Then the errors grow."
+      - text: "$g(x) > x$"
+        feedback: "The slope matters, not the value."
+      - text: "$g''(x) = 0$"
+        feedback: "Curvature does not decide convergence."
+    explanation: "$E_{i+1} = g'(\\xi)E_i$: the error shrinks if $|g'| < 1$ (linear convergence)."
+
+  - id: fp-step
+    topic: fixed-point iteration
+    prompt: "For $f(x) = e^{-x} - x$ with $g(x) = e^{-x}$ and $x_0 = 0$, what is $x_2$?"
+    verify: "round(math.exp(-math.exp(0)), 6)"
+    options:
+      - text: "0.367879"
+        correct: true
+        feedback: "Correct: $x_1 = 1$, $x_2 = e^{-1}$."
+      - text: "1.0"
+        feedback: "That is $x_1$."
+      - text: "0.692201"
+        feedback: "That is $x_3$."
+      - text: "0.567143"
+        feedback: "That is the root."
+    explanation: "$x_1 = e^0 = 1$, $x_2 = e^{-1} = 0.367879$."
+
+  - generator: newton_step_value
+    id: gen-newton
+    topic: Newton–Raphson
+    variants: 8
+    seed: 61
+
+  - id: nr-order
+    topic: convergence rate
+    prompt: "Near a simple root the Newton–Raphson error behaves like"
+    options:
+      - text: "$E_{i+1} \\approx C\\,E_i^2$ (quadratic convergence)"
+        correct: true
+        feedback: "Correct – the number of correct digits roughly doubles each step."
+      - text: "$E_{i+1} \\approx C\\,E_i$ with $C < 1$"
+        feedback: "That is linear convergence (fixed point, bisection)."
+      - text: "$E_{i+1} \\approx E_i/2$"
+        feedback: "That is bisection's bracket halving."
+      - text: "$E_{i+1} \\approx C\\,E_i^3$"
+        feedback: "Newton–Raphson is second order."
+    explanation: "$E_{t,i+1} = -\\dfrac{f''(x_r)}{2f'(x_r)}E_{t,i}^2$ (Box 6.2)."
+
+  - id: nr-pitfall
+    topic: Newton–Raphson
+    prompt: "Which situation can make Newton–Raphson fail?"
+    options:
+      - text: "A near-zero slope $f'(x_i)$ at an iterate"
+        correct: true
+        feedback: "Correct – the step becomes huge (or a division by zero occurs)."
+      - text: "A function that changes sign at the root"
+        feedback: "That is harmless."
+      - text: "A starting value close to a simple root"
+        feedback: "That is the ideal case."
+      - text: "A polynomial function"
+        feedback: "Polynomials are no problem in general."
+    explanation: "Also: inflection points near the root, oscillation around local extrema."
+
+  - generator: secant_step_value
+    id: gen-secant
+    topic: secant method
+    variants: 8
+    seed: 62
+
+  - id: secant-not-bracketing
+    topic: secant method
+    prompt: "Why is the secant method **not** a bracketing method although it uses two points?"
+    options:
+      - text: "$f$ need not change sign between the two estimates."
+        correct: true
+        feedback: "Correct."
+      - text: "It uses the exact derivative."
+        feedback: "It approximates the derivative."
+      - text: "It always diverges."
+        feedback: "It usually converges fast."
+      - text: "It needs three starting values."
+        feedback: "Two."
+    explanation: "False position keeps a sign change; the secant method simply uses the last two iterates."
+
+  - id: modsec
+    topic: modified secant
+    prompt: "Why can the modified secant method not start from $x_0 = 0$?"
+    options:
+      - text: "The perturbation $\\delta x_0$ is zero, giving a division by zero."
+        correct: true
+        feedback: "Correct."
+      - text: "Because $f(0)$ is always zero."
+        feedback: "Not in general."
+      - text: "Because the method needs a negative start."
+        feedback: "Any non-zero start is fine."
+      - text: "It can; nothing special happens."
+        feedback: "The denominator $f(x_0 + \\delta x_0) - f(x_0)$ vanishes."
+    explanation: "$x_{i+1} = x_i - \\dfrac{\\delta x_i f(x_i)}{f(x_i + \\delta x_i) - f(x_i)}$."

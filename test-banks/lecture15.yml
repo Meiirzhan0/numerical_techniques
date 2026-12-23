@@ -1,0 +1,113 @@
+# Question bank – Lecture 15: Polynomial, multiple linear and nonlinear regression
+id: lecture15
+title: "Lecture 15 – Polynomial, Multiple Linear and Nonlinear Regression"
+lecture: 15
+description: "Normal equations for polynomials and several variables, nonlinear least squares, model selection."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: poly-linear
+    topic: polynomial regression
+    prompt: "Fitting $y = a_0 + a_1x + a_2x^2$ by least squares leads to"
+    options:
+      - text: "a **linear** system of 3 normal equations"
+        correct: true
+        feedback: "Correct – the model is linear in the coefficients."
+      - text: "a nonlinear system"
+        feedback: "Nonlinear in x, but linear in the a's."
+      - text: "a single equation"
+        feedback: "One equation per coefficient."
+      - text: "no solution in general"
+        feedback: "A unique solution exists for enough distinct points."
+    explanation: "Eq. (17.19)."
+
+  - id: poly-dof
+    topic: polynomial regression
+    prompt: "For a polynomial of order $m$ fitted to $n$ points, the standard error is"
+    options:
+      - text: "$\\sqrt{S_r/(n - (m + 1))}$"
+        correct: true
+        feedback: "Correct."
+      - text: "$\\sqrt{S_r/(n - 2)}$"
+        feedback: "Only for a straight line."
+      - text: "$\\sqrt{S_t/(n - 1)}$"
+        feedback: "That is the standard deviation."
+      - text: "$S_r/n$"
+        feedback: "No."
+    explanation: "$m + 1$ coefficients were estimated from the data."
+
+  - id: quad-example
+    topic: polynomial regression
+    prompt: "The quadratic fit of $x = 0..5$, $y$ = 2.1, 7.7, 13.6, 27.2, 40.9, 61.1 has $a_2 \\approx$"
+    verify: "round(float(RG.polynomial_regression([0, 1, 2, 3, 4, 5], [2.1, 7.7, 13.6, 27.2, 40.9, 61.1], 2)[2]), 4)"
+    options:
+      - text: "1.8607"
+        correct: true
+        feedback: "Correct ($y = 2.4786 + 2.3593x + 1.8607x^2$, $r^2 = 0.99851$)."
+      - text: "2.3593"
+        feedback: "That is $a_1$."
+      - text: "2.4786"
+        feedback: "That is $a_0$."
+      - text: "11.66"
+        feedback: "That would be the slope of a straight line."
+    explanation: "Solve the 3×3 normal equations."
+
+  - id: multiple
+    topic: multiple regression
+    prompt: "In multiple linear regression $y = a_0 + a_1x_1 + a_2x_2$, the fitted object is"
+    options:
+      - text: "a plane"
+        correct: true
+        feedback: "Correct."
+      - text: "a parabola"
+        feedback: "No – no squared terms."
+      - text: "a straight line"
+        feedback: "With two variables it is a plane."
+      - text: "an exponential surface"
+        feedback: "No."
+    explanation: "The normal equations (17.22) are a 3×3 linear system."
+
+  - id: nonlinear
+    topic: nonlinear regression
+    prompt: "Why does fitting $y = a_0(1 - e^{-a_1x})$ require initial guesses?"
+    options:
+      - text: "The normal equations are nonlinear and are solved iteratively (e.g. Newton–Raphson)."
+        correct: true
+        feedback: "Correct."
+      - text: "Because the data are noisy."
+        feedback: "Noise is not the reason."
+      - text: "Because there are only two coefficients."
+        feedback: "No."
+      - text: "It does not; linear algebra solves it directly."
+        feedback: "Not for a model nonlinear in its coefficients."
+    explanation: "Iterative methods need starting values; poor guesses may fail to converge."
+
+  - id: linearized-differs
+    topic: nonlinear regression
+    prompt: "Fitting $y = \\alpha x^\\beta$ by linearization and by nonlinear least squares gives slightly different coefficients because"
+    options:
+      - text: "linearization minimizes the squared errors of $\\log y$, not of $y$"
+        correct: true
+        feedback: "Correct."
+      - text: "one of the methods has a programming error"
+        feedback: "Both are correct for their own criteria."
+      - text: "logarithms are inaccurate"
+        feedback: "No."
+      - text: "the nonlinear method ignores some points"
+        feedback: "No."
+    explanation: "Different objective functions have different minimizers."
+
+  - id: physics
+    topic: model selection
+    prompt: "A 4th-order polynomial fits the aerodynamic $C_M(\\theta)$ data with a higher $r^2$ than $a\\sin\\theta + b\\sin3\\theta$. Which model should be used?"
+    options:
+      - text: "The trig model – it is $2\\pi$-periodic like the physics requires."
+        correct: true
+        feedback: "Correct."
+      - text: "The polynomial – higher $r^2$ is always better."
+        feedback: "Not if it violates the physics."
+      - text: "Neither – both have $r^2 < 1$."
+        feedback: "Real data never give r² = 1."
+      - text: "A linear model."
+        feedback: "It fits much worse."
+    explanation: "The best model reflects the physics of the problem, especially outside the data range."

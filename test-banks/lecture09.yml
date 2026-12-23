@@ -1,0 +1,112 @@
+# Question bank – Lecture 9: Pivoting, Gauss–Jordan, nonlinear systems
+id: lecture09
+title: "Lecture 9 – Linear Systems: Pivoting, Gauss–Jordan, Nonlinear Systems"
+lecture: 9
+description: "Operation counts, pitfalls of naive elimination, partial pivoting, Gauss–Jordan, Newton–Raphson for n equations."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: flops
+    topic: operation counting
+    prompt: "For large $n$, naive Gauss elimination needs approximately how many flops?"
+    options:
+      - text: "$\\tfrac{2}{3}n^3$"
+        correct: true
+        feedback: "Correct."
+      - text: "$n^2$"
+        feedback: "That is back substitution."
+      - text: "$n^3$"
+        feedback: "That is Gauss–Jordan."
+      - text: "$2^n$"
+        feedback: "Gauss elimination is polynomial."
+    explanation: "Doubling $n$ multiplies the work by about 8; most of it is forward elimination."
+
+  - id: tiny-pivot
+    topic: pitfalls
+    prompt: "Naive Gauss elimination on $10^{-17}x_1 + 2x_2 = 4$, $x_1 - x_2 = 1$ gives $x_1 = 0$ instead of $\\approx 3$ because"
+    options:
+      - text: "the tiny pivot creates huge multipliers and round-off destroys the information"
+        correct: true
+        feedback: "Correct."
+      - text: "the system has no solution"
+        feedback: "It has a unique solution."
+      - text: "back substitution was done in the wrong order"
+        feedback: "The order was correct."
+      - text: "Python cannot store $10^{-17}$"
+        feedback: "It can; the problem is adding it to numbers of order 1."
+    explanation: "$-2 - 10^{17}$ and $-4 + \\dots$ lose the small terms: $x_2 = 2$ exactly, then $10^{-17}x_1 = 0$."
+
+  - id: partial-pivoting
+    topic: partial pivoting
+    prompt: "Partial pivoting selects as pivot row the row that"
+    options:
+      - text: "has the largest absolute value in the current column, on or below the diagonal"
+        correct: true
+        feedback: "Correct."
+      - text: "has the largest sum of elements"
+        feedback: "Only the column entries matter."
+      - text: "has the smallest non-zero entry"
+        feedback: "Small pivots are exactly what we avoid."
+      - text: "is the first row, always"
+        feedback: "That is naive elimination."
+    explanation: "Swapping rows also avoids division by an exact zero pivot."
+
+  - id: pivot-cost
+    topic: partial pivoting
+    prompt: "How much does partial pivoting add to the cost of Gauss elimination?"
+    options:
+      - text: "Only $O(n^2)$ comparisons – negligible for large $n$"
+        correct: true
+        feedback: "Correct."
+      - text: "It doubles the cost."
+        feedback: "The flop count is unchanged."
+      - text: "It makes the cost $O(n^4)$."
+        feedback: "No."
+      - text: "It makes the method iterative."
+        feedback: "It remains a direct method."
+    explanation: "Finding the largest entry in each column costs about $n^2/2$ comparisons."
+
+  - id: gauss-jordan
+    topic: Gauss–Jordan
+    prompt: "Gauss–Jordan elimination differs from Gauss elimination in that"
+    options:
+      - text: "each unknown is eliminated from **all** other equations and the rows are normalized"
+        correct: true
+        feedback: "Correct – the result is $[I \\mid X]$."
+      - text: "it needs no pivoting at all"
+        feedback: "Pivoting is still advisable."
+      - text: "it is cheaper"
+        feedback: "It needs about $n^3$ flops instead of $\\tfrac{2}{3}n^3$."
+      - text: "it is iterative"
+        feedback: "It is a direct method."
+    explanation: "No back substitution is required, but about 50 % more work."
+
+  - id: newton-linear
+    topic: nonlinear systems
+    prompt: "In Newton–Raphson for $n$ nonlinear equations, each iteration requires"
+    options:
+      - text: "solving a **linear** system with the Jacobian as coefficient matrix"
+        correct: true
+        feedback: "Correct – Eq. (9.35)."
+      - text: "inverting the function $F$"
+        feedback: "Only the Jacobian enters a linear system."
+      - text: "a bisection step in every variable"
+        feedback: "No bracketing is involved."
+      - text: "nothing but function evaluations"
+        feedback: "Derivatives (the Jacobian) are needed."
+    explanation: "$[Z]\\{X_{i+1}\\} = -\\{F_i\\} + [Z]\\{X_i\\}$, solved e.g. by Gauss elimination."
+
+  - id: multiple-solutions
+    topic: nonlinear systems
+    prompt: "Starting Newton's method for the 4-equation example from $(1,1,1,1)$ and from $(5,5,5,5)$ gives two different solutions. This shows that"
+    options:
+      - text: "nonlinear systems can have several solutions and the initial guess decides which is found"
+        correct: true
+        feedback: "Correct."
+      - text: "the method is wrong"
+        feedback: "Both results satisfy the equations."
+      - text: "Gauss elimination failed"
+        feedback: "The linear solves were fine."
+      - text: "the Jacobian was singular"
+        feedback: "Then no solution would be found."
+    explanation: "Good initial guesses are essential for Newton's method."

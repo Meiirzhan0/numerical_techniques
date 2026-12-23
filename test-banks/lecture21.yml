@@ -1,0 +1,130 @@
+# Question bank – Lecture 21: integration of equations, numerical differentiation
+id: lecture21
+title: "Lecture 21 – Integration of Equations, Numerical Differentiation"
+lecture: 21
+description: "Richardson extrapolation, Romberg idea, high-accuracy difference formulas, derivatives of uneven data."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: richardson-int
+    topic: Richardson extrapolation
+    prompt: "Trapezoidal estimates with $n = 2$ and $n = 4$ are $I_2 = 1.0688$ and $I_4 = 1.4848$. Richardson extrapolation gives"
+    verify: "round(IN.richardson(1.0688, 1.4848), 6)"
+    options:
+      - text: "1.623467"
+        correct: true
+        feedback: "Correct: 4/3·1.4848 − 1/3·1.0688."
+      - text: "1.2768"
+        feedback: "That is the average."
+      - text: "1.900800"
+        feedback: "Check the signs of the weights."
+      - text: "1.367467"
+        feedback: "That combines n = 1 and 2."
+    explanation: "$I \\approx \\frac43 I(h/2) - \\frac13 I(h)$."
+
+  - id: richardson-order
+    topic: Richardson extrapolation
+    prompt: "Combining two $O(h^2)$ trapezoidal estimates by Richardson extrapolation gives an estimate of order"
+    options:
+      - text: "$O(h^4)$"
+        correct: true
+        feedback: "Correct."
+      - text: "$O(h^3)$"
+        feedback: "The odd powers cancel for the trapezoidal rule."
+      - text: "$O(h^2)$"
+        feedback: "It improves the order."
+      - text: "$O(h^6)$"
+        feedback: "That needs a second level."
+    explanation: "Combining two $O(h^4)$ estimates with 16/15 and −1/15 gives $O(h^6)$ (Romberg integration)."
+
+  - id: why
+    topic: integration of equations
+    prompt: "Why is simply increasing $n$ in the trapezoidal rule not ideal?"
+    options:
+      - text: "Many function evaluations are needed, and at large $n$ round-off errors start to dominate."
+        correct: true
+        feedback: "Correct."
+      - text: "The error grows as $n^2$."
+        feedback: "The truncation error decreases."
+      - text: "The rule requires an odd $n$."
+        feedback: "No."
+      - text: "Large $n$ is forbidden for polynomials."
+        feedback: "No."
+    explanation: "Richardson extrapolation reaches high accuracy with few evaluations."
+
+  - id: forward-h2
+    topic: differentiation
+    prompt: "The forward difference formula of accuracy $O(h^2)$ for $f'(x_i)$ is"
+    options:
+      - text: "$\\dfrac{-f(x_{i+2}) + 4f(x_{i+1}) - 3f(x_i)}{2h}$"
+        correct: true
+        feedback: "Correct."
+      - text: "$\\dfrac{f(x_{i+1}) - f(x_i)}{h}$"
+        feedback: "That is only $O(h)$."
+      - text: "$\\dfrac{f(x_{i+1}) - f(x_{i-1})}{2h}$"
+        feedback: "That is the centered formula."
+      - text: "$\\dfrac{f(x_{i+2}) - 2f(x_{i+1}) + f(x_i)}{h^2}$"
+        feedback: "That is the second derivative."
+    explanation: "Obtained by keeping the second-derivative term of the Taylor series."
+
+  - id: centered-h4
+    topic: differentiation
+    prompt: "For $f(x) = -0.1x^4 - 0.15x^3 - 0.5x^2 - 0.25x + 1.2$, the centered $O(h^4)$ estimate of $f'(0.5)$ with $h = 0.25$ is"
+    verify: "round(IN.central_diff_h4(lambda x: -0.1*x**4 - 0.15*x**3 - 0.5*x**2 - 0.25*x + 1.2, 0.5, 0.25), 6)"
+    options:
+      - text: "-0.9125"
+        correct: true
+        feedback: "Correct – exact, as the fifth derivative is zero."
+      - text: "-0.859375"
+        feedback: "That is the forward O(h²) value."
+      - text: "-0.878125"
+        feedback: "That is the backward O(h²) value."
+      - text: "-0.934375"
+        feedback: "That is the centered O(h²) value."
+    explanation: "$(-f_{i+2} + 8f_{i+1} - 8f_{i-1} + f_{i-2})/(12h)$."
+
+  - id: richardson-der
+    topic: differentiation
+    prompt: "Centered differences give $D(0.5) = -1.0$ and $D(0.25) = -0.934375$. The Richardson estimate is"
+    verify: "round(IN.richardson(-1.0, -0.934375), 6)"
+    options:
+      - text: "-0.9125"
+        correct: true
+        feedback: "Correct."
+      - text: "-0.967188"
+        feedback: "That is the average."
+      - text: "-0.868750"
+        feedback: "Check the weights."
+      - text: "-1.065625"
+        feedback: "The weights are 4/3 and −1/3."
+    explanation: "$\\frac43(-0.934375) - \\frac13(-1.0) = -0.9125$."
+
+  - id: uneven
+    topic: differentiation
+    prompt: "A good way to differentiate unequally spaced data is to"
+    options:
+      - text: "fit cubic splines and differentiate them analytically"
+        correct: true
+        feedback: "Correct."
+      - text: "use Richardson extrapolation"
+        feedback: "That requires equally spaced, halved intervals."
+      - text: "use the centered $O(h^4)$ formula"
+        feedback: "It requires equal spacing."
+      - text: "integrate the data first"
+        feedback: "No."
+    explanation: "Each spline piece is a polynomial with known derivatives."
+
+  - id: noise
+    topic: uncertain data
+    prompt: "With noisy data,"
+    options:
+      - text: "differentiation amplifies the errors, integration tends to smooth them"
+        correct: true
+        feedback: "Correct."
+      - text: "integration amplifies the errors, differentiation smooths them"
+        feedback: "It is the other way round."
+      - text: "both are equally sensitive"
+        feedback: "No."
+      - text: "neither is affected"
+        feedback: "No."
+    explanation: "Differences of nearly equal noisy values are dominated by the noise; sums average it out."

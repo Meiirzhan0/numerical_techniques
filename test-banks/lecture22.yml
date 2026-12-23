@@ -1,0 +1,129 @@
+# Question bank – Lecture 22: Runge–Kutta methods
+id: lecture22
+title: "Lecture 22 – Runge–Kutta Methods"
+lecture: 22
+description: "Euler's method, error analysis, general RK form, second-order RK methods, classical RK4."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: euler-step
+    topic: Euler's method
+    prompt: "One Euler step for $dy/dx = -2x^3 + 12x^2 - 20x + 8.5$, $y(0) = 1$, $h = 0.5$ gives $y(0.5) =$"
+    verify: "float(D.rk_step(lambda x, y: -2*x**3 + 12*x**2 - 20*x + 8.5, 0.0, 1.0, 0.5, 'euler'))"
+    options:
+      - text: "5.25"
+        correct: true
+        feedback: "Correct: 1 + 8.5·0.5."
+      - text: "3.21875"
+        feedback: "That is the exact value."
+      - text: "4.25"
+        feedback: "Add the initial value 1."
+      - text: "9.5"
+        feedback: "Multiply the slope by h."
+    explanation: "$y_{i+1} = y_i + f(x_i, y_i)h$."
+
+  - id: euler-order
+    topic: error analysis
+    prompt: "The local and global truncation errors of Euler's method are"
+    options:
+      - text: "$O(h^2)$ local, $O(h)$ global"
+        correct: true
+        feedback: "Correct."
+      - text: "$O(h)$ local, $O(h^2)$ global"
+        feedback: "Reversed."
+      - text: "both $O(h)$"
+        feedback: "The local error is one order higher."
+      - text: "both $O(h^2)$"
+        feedback: "Errors accumulate over $1/h$ steps."
+    explanation: "Euler is a first-order method: exact for linear solutions."
+
+  - id: general
+    topic: RK methods
+    prompt: "In the RK form $y_{i+1} = y_i + \\phi h$, the increment function $\\phi$ is"
+    options:
+      - text: "a weighted sum $a_1k_1 + \\cdots + a_nk_n$ of slope estimates"
+        correct: true
+        feedback: "Correct."
+      - text: "the second derivative"
+        feedback: "No."
+      - text: "the step size"
+        feedback: "That is $h$."
+      - text: "always $f(x_i, y_i)$"
+        feedback: "Only for Euler's method."
+    explanation: "The $k$'s are recurrence relationships with constants $p$, $q$."
+
+  - id: rk2-conditions
+    topic: second-order RK
+    prompt: "Matching the Taylor series for second-order RK methods gives $a_1 + a_2 = 1$ and"
+    options:
+      - text: "$a_2p_1 = a_2q_{11} = 1/2$"
+        correct: true
+        feedback: "Correct – three equations for four unknowns."
+      - text: "$p_1 = q_{11} = 1$ always"
+        feedback: "Only for Heun's method."
+      - text: "$a_1 = a_2$"
+        feedback: "Only for Heun's method."
+      - text: "$a_2 = 2/3$ always"
+        feedback: "That is Ralston's choice."
+    explanation: "Choosing $a_2$ gives infinitely many second-order methods."
+
+  - id: ralston
+    topic: second-order RK
+    prompt: "Ralston's method uses $a_2 = 2/3$ because it"
+    options:
+      - text: "gives a minimum bound on the truncation error of second-order RK methods"
+        correct: true
+        feedback: "Correct."
+      - text: "is fourth order"
+        feedback: "It is second order."
+      - text: "needs only one function evaluation"
+        feedback: "It needs two."
+      - text: "is the midpoint method"
+        feedback: "Midpoint is $a_2 = 1$."
+    explanation: "$a_1 = 1/3$, $p_1 = q_{11} = 3/4$."
+
+  - id: midpoint
+    topic: second-order RK
+    prompt: "One midpoint step for $dy/dx = -2x^3 + 12x^2 - 20x + 8.5$, $y(0) = 1$, $h = 0.5$ gives"
+    verify: "float(D.rk_step(lambda x, y: -2*x**3 + 12*x**2 - 20*x + 8.5, 0.0, 1.0, 0.5, 'midpoint'))"
+    options:
+      - text: "3.109375"
+        correct: true
+        feedback: "Correct: 1 + f(0.25)·0.5."
+      - text: "3.27734375"
+        feedback: "That is Ralston's method."
+      - text: "5.25"
+        feedback: "That is Euler's method."
+      - text: "3.21875"
+        feedback: "That is RK4 (exact)."
+    explanation: "$k_2 = f(x_i + h/2, y_i + k_1h/2)$."
+
+  - id: rk4-exact
+    topic: RK4
+    prompt: "The classical RK4 method reproduces the solution of the example ($dy/dx = -2x^3 + 12x^2 - 20x + 8.5$) exactly because"
+    options:
+      - text: "the true solution is a fourth-order polynomial"
+        correct: true
+        feedback: "Correct."
+      - text: "the step is small"
+        feedback: "h = 0.5 is not small."
+      - text: "RK4 is always exact"
+        feedback: "No."
+      - text: "the ODE is linear in y"
+        feedback: "That is not the reason."
+    explanation: "Its local error involves the fifth derivative, which is zero here."
+
+  - id: rk4-weights
+    topic: RK4
+    prompt: "In classical RK4, $\\phi =$"
+    options:
+      - text: "$\\frac16(k_1 + 2k_2 + 2k_3 + k_4)$"
+        correct: true
+        feedback: "Correct."
+      - text: "$\\frac14(k_1 + k_2 + k_3 + k_4)$"
+        feedback: "The midpoint slopes count twice."
+      - text: "$\\frac12(k_1 + k_4)$"
+        feedback: "That resembles Heun's method."
+      - text: "$k_2$"
+        feedback: "That is the midpoint method."
+    explanation: "A weighted average of slopes at the start, twice at the midpoint, and at the end."

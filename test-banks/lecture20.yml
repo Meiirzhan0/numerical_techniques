@@ -1,0 +1,129 @@
+# Question bank – Lecture 20: Newton–Cotes integration formulas
+id: lecture20
+title: "Lecture 20 – Newton–Cotes Integration Formulas"
+lecture: 20
+description: "Trapezoidal rule, Simpson's 1/3 and 3/8 rules, multiple application, unequal segments."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: format
+    topic: Newton–Cotes
+    prompt: "All Newton–Cotes closed formulas can be written as"
+    options:
+      - text: "$I \\approx (b - a) \\times$ average height"
+        correct: true
+        feedback: "Correct – they differ only in how the average height is formed."
+      - text: "$I \\approx f(b) - f(a)$"
+        feedback: "That would be a difference, not an area."
+      - text: "$I \\approx h \\sum f'(x_i)$"
+        feedback: "No derivatives are needed."
+      - text: "$I \\approx (b - a)^2 f(\\bar x)$"
+        feedback: "No."
+    explanation: "For the trapezoidal rule the average height is $[f(a) + f(b)]/2$."
+
+  - id: trap-value
+    topic: trapezoidal rule
+    prompt: "The single trapezoidal rule for $\\int_0^{2} x^3\\,dx$ gives"
+    verify: "IN.trapezoid_single(lambda x: x**3, 0, 2)"
+    options:
+      - text: "8.0"
+        correct: true
+        feedback: "Correct: 2·(0 + 8)/2."
+      - text: "4.0"
+        feedback: "That is the exact value."
+      - text: "16.0"
+        feedback: "Divide the sum by 2."
+      - text: "6.0"
+        feedback: "No."
+    explanation: "The exact value is 4: the trapezoid overestimates a convex function."
+
+  - id: trap-exact
+    topic: trapezoidal rule
+    prompt: "The trapezoidal rule is exact when the integrand is"
+    options:
+      - text: "linear"
+        correct: true
+        feedback: "Correct: $E_t \\propto f''$, which vanishes."
+      - text: "quadratic"
+        feedback: "Simpson's rules are exact for these."
+      - text: "periodic"
+        feedback: "Not in general."
+      - text: "positive"
+        feedback: "Irrelevant."
+    explanation: "$E_t = -\\frac{1}{12}f''(\\xi)(b - a)^3$."
+
+  - id: trap-halving
+    topic: error
+    prompt: "Doubling the number of segments of the multiple-application trapezoidal rule reduces the truncation error by a factor of about"
+    options:
+      - text: "4"
+        correct: true
+        feedback: "Correct: $E_a \\propto 1/n^2$."
+      - text: "2"
+        feedback: "That would be first order."
+      - text: "16"
+        feedback: "That is Simpson's 1/3 rule."
+      - text: "8"
+        feedback: "No."
+    explanation: "$E_a = -\\frac{(b - a)^3}{12n^2}\\bar f''$."
+
+  - id: simpson-value
+    topic: Simpson's rules
+    prompt: "Simpson's 1/3 rule with 2 segments for $\\int_0^{2} x^3\\,dx$ gives"
+    verify: "IN.simpson13(lambda x: x**3, 0, 2, 2)"
+    options:
+      - text: "4.0"
+        correct: true
+        feedback: "Correct – and exact: Simpson's 1/3 rule integrates cubics exactly."
+      - text: "8.0"
+        feedback: "That is the trapezoidal rule."
+      - text: "4.5"
+        feedback: "Check the weights 1, 4, 1 and the factor (b − a)/6."
+      - text: "3.0"
+        feedback: "No."
+    explanation: "$2\\cdot(0 + 4\\cdot1 + 8)/6 = 4$."
+
+  - id: simpson-even
+    topic: Simpson's rules
+    prompt: "The multiple-application Simpson's 1/3 rule requires"
+    options:
+      - text: "an even number of equal segments"
+        correct: true
+        feedback: "Correct."
+      - text: "an odd number of segments"
+        feedback: "For an odd number combine with the 3/8 rule."
+      - text: "unequal segments"
+        feedback: "No."
+      - text: "at least 10 segments"
+        feedback: "Two suffice."
+    explanation: "Pairs of segments are fitted with parabolas."
+
+  - id: three-eighths
+    topic: Simpson's rules
+    prompt: "Simpson's 3/8 rule is mainly useful because it"
+    options:
+      - text: "handles three segments, so odd numbers of segments can be treated with the 1/3 rule"
+        correct: true
+        feedback: "Correct."
+      - text: "is much more accurate than the 1/3 rule"
+        feedback: "Only slightly (6480 vs 2880 in the error)."
+      - text: "needs fewer points than the 1/3 rule"
+        feedback: "It needs four instead of three."
+      - text: "works for unequal segments"
+        feedback: "No."
+    explanation: "Example: 5 segments = 1/3 rule on 2 + 3/8 rule on 3."
+
+  - id: unequal
+    topic: unequal segments
+    prompt: "For unequally spaced data, the accuracy can be improved over the trapezoidal rule by"
+    options:
+      - text: "applying Simpson's rules to runs of adjacent segments of equal width"
+        correct: true
+        feedback: "Correct."
+      - text: "ignoring the unequal spacing"
+        feedback: "That gives wrong weights."
+      - text: "using only every second point"
+        feedback: "That loses information."
+      - text: "extrapolating"
+        feedback: "No."
+    explanation: "The trapezoid is used on single segments, 1/3 rule on pairs, 3/8 rule on triples."

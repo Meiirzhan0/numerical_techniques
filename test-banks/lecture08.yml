@@ -1,0 +1,119 @@
+# Question bank – Lecture 8: Iterative methods, matrices, naive Gauss elimination
+id: lecture08
+title: "Lecture 8 – Linear Systems: Iterative Methods, Matrices, Gauss Elimination"
+lecture: 8
+description: "Jacobi and Gauss–Seidel iteration, matrix notation and operations, row operations, naive Gauss elimination."
+questions_per_attempt: 8
+pass_mark: 0.7
+questions:
+  - id: jacobi-vs-seidel
+    topic: iterative methods
+    prompt: "What distinguishes Gauss–Seidel from Jacobi iteration?"
+    options:
+      - text: "Each new value is used immediately in the following equations."
+        correct: true
+        feedback: "Correct – usually faster convergence."
+      - text: "It needs no initial guess."
+        feedback: "Both start from a guess."
+      - text: "It solves the system exactly in one step."
+        feedback: "Both are iterative."
+      - text: "It works for nonlinear systems only."
+        feedback: "Both are for linear systems."
+    explanation: "Jacobi updates all components from the old vector; Gauss–Seidel overwrites them one by one."
+
+  - generator: gauss_seidel_first_step
+    id: gen-gs
+    topic: iterative methods
+    variants: 8
+    seed: 81
+
+  - id: matmul-vs-elementwise
+    topic: matrices
+    prompt: "For NumPy arrays `A` and `B`, which expression is the **matrix product** $[A][B]$?"
+    options:
+      - text: "`A @ B`"
+        correct: true
+        feedback: "Correct."
+      - text: "`A * B`"
+        feedback: "This multiplies element by element."
+      - text: "`A ** B`"
+        feedback: "Element-wise power."
+      - text: "`A + B`"
+        feedback: "Addition."
+    explanation: "`@` (or `np.dot`) is the matrix product; `*` is element-wise."
+
+  - id: element-index
+    topic: matrices
+    prompt: "In the notation $a_{ij}$, the index $i$ designates"
+    options:
+      - text: "the row"
+        correct: true
+        feedback: "Correct."
+      - text: "the column"
+        feedback: "That is $j$."
+      - text: "the number of equations"
+        feedback: "That is $n$."
+      - text: "the iteration"
+        feedback: "Not here."
+    explanation: "$a_{23}$ lies in row 2, column 3 (NumPy: `A[1, 2]`, indices start at 0)."
+
+  - id: row-ops
+    topic: row operations
+    prompt: "Which operation can **change** the solution of a linear system?"
+    options:
+      - text: "Multiplying a row by zero"
+        correct: true
+        feedback: "Correct – the equation is lost."
+      - text: "Swapping two rows"
+        feedback: "Reordering equations changes nothing."
+      - text: "Multiplying a row by 3"
+        feedback: "A non-zero scaling is allowed."
+      - text: "Adding twice row 1 to row 3"
+        feedback: "Row replacement preserves the solution."
+    explanation: "The elementary row operations are swapping, scaling by a non-zero constant and row replacement."
+
+  - id: elimination-factor
+    topic: Gauss elimination
+    prompt: "To eliminate $x_1$ from row 2 of $\\begin{bmatrix}20 & -10 & 0\\\\ -10 & 20 & -10\\end{bmatrix}$, row 2 becomes"
+    options:
+      - text: "$r_2 + 0.5\\,r_1 = [0,\\ 15,\\ -10]$"
+        correct: true
+        feedback: "Correct."
+      - text: "$r_2 - 0.5\\,r_1 = [-20,\\ 25,\\ -10]$"
+        feedback: "The factor is $-a_{21}/a_{11} = +0.5$."
+      - text: "$r_2 + 2\\,r_1 = [30,\\ 0,\\ -10]$"
+        feedback: "That eliminates $x_2$, not $x_1$."
+      - text: "$0.5\\,r_2 = [-5,\\ 10,\\ -5]$"
+        feedback: "Scaling alone does not eliminate $x_1$."
+    explanation: "$r_2 \\to r_2 - (a_{21}/a_{11})\\,r_1 = r_2 + 0.5\\,r_1$."
+
+  - id: echelon
+    topic: Gauss elimination
+    prompt: "Forward elimination stops when the augmented matrix is in"
+    options:
+      - text: "row echelon (upper-triangular) form"
+        correct: true
+        feedback: "Correct – then back substitution follows."
+      - text: "diagonal form"
+        feedback: "That is the goal of Gauss–Jordan."
+      - text: "symmetric form"
+        feedback: "Symmetry is not produced."
+      - text: "lower-triangular form"
+        feedback: "Gauss elimination produces upper-triangular matrices."
+    explanation: "Pivots step to the right row by row; zero rows (if any) are at the bottom."
+
+  - id: back-sub
+    topic: Gauss elimination
+    prompt: "Back substitution for $20x_1 - 10x_2 = 19.62$, $15x_2 - 10x_3 = 39.24$, $3.3333x_3 = 50.685$ gives $x_3 \\approx$"
+    verify: "round(50.685 / (10/3), 4)"
+    options:
+      - text: "15.2055"
+        correct: true
+        feedback: "Correct."
+      - text: "12.753"
+        feedback: "That is $x_2$."
+      - text: "168.95"
+        feedback: "Divide by 3.3333, do not multiply."
+      - text: "7.3575"
+        feedback: "That is $x_1$."
+    explanation: "Start from the last equation: $x_3 = 50.685/3.3333 = 15.2055$, then $x_2$, then $x_1$."

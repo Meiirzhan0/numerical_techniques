@@ -17,6 +17,7 @@ import math
 
 from numtech import accuracy as A
 from numtech import interpolation as I
+from numtech import linalg as LA
 from numtech import odes as D
 from numtech import optimization as O
 from numtech import roots as R
@@ -50,7 +51,9 @@ def _options(correct, distractors, digits=4):
     """Numeric options with unique displayed values (the correct one first)."""
     seen, opts = set(), []
     for value, ok, fb in [correct] + distractors:
-        text = fmt(value, digits)
+        text = fmt(value + 0.0, digits)
+        if text.startswith("-") and float(text) == 0:
+            text = text[1:]
         if text in seen or text in ("-0.0000",):
             continue
         seen.add(text)
@@ -307,4 +310,125 @@ def stopping_criterion_value(rng):
     opts = [{"text": f"{v:g} %", "correct": ok, "feedback": fb} for v, ok, fb in cands]
     prompt = f"Which stopping criterion $\\varepsilon_s$ (in %) guarantees a result correct to at least {n} significant figures?"
     expl = f"$\\varepsilon_s = (0.5\\times10^{{2-{n}}})\\,\\% = {es:g}\\,\\%$ (Eq. 3.7)."
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+# ---------------------------------------------------------------------------
+# Lectures 5–7
+# ---------------------------------------------------------------------------
+
+@generator
+def false_position_estimate(rng):
+    a, b, c = int(rng.integers(1, 4)), int(rng.integers(-4, 2)), int(rng.integers(-9, -2))
+    f = lambda x: a * x ** 2 + b * x + c
+    xl = 0.0
+    xu = float(next(k for k in range(1, 10) if f(k) > 0))
+    fl, fu = f(xl), f(xu)
+    xr = R.false_position_step(f, (fl, xl, xl, xu, fu))[2]
+    opts = _options((xr, True, "Correct."), [
+        ((xl + xu) / 2, False, "This is the bisection estimate."),
+        (xu - fu / (fl - fu), False, "You dropped the factor $(x_l - x_u)$."),
+        (xu + fu * (xl - xu) / (fl - fu), False, "Sign error in Eq. (5.7)."),
+        (xl - fl * (xu - xl) / (fl - fu), False, "Sign error when starting from $x_l$."),
+], 4)
+    prompt = (f"For $f(x) = {poly((a, 'x^2'), (b, 'x'), (c, ''))}$ with $x_l = {xl:g}$, $x_u = {xu:g}$, "
+              f"what is the first **false-position** estimate $x_r$?")
+    expl = (f"$f(x_l) = {fl:g}$, $f(x_u) = {fu:g}$; $x_r = x_u - \\dfrac{{f(x_u)(x_l - x_u)}}{{f(x_l) - f(x_u)}} = {xr:.4f}$.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def newton_step_value(rng):
+    c = int(rng.integers(2, 30))
+    x0 = float(rng.integers(1, 6))
+    if abs(x0 * x0 - c) < 2:
+        c += 3
+    f, df = (lambda x: x ** 2 - c), (lambda x: 2 * x)
+    x1 = R.newton_step(f, df, x0)
+    opts = _options((x1, True, "Correct."), [
+        (x0 + f(x0) / df(x0), False, "The correction is **subtracted**: $x_{i+1} = x_i - f/f'$."),
+        (x0 - df(x0) / f(x0) if f(x0) != 0 else x0 + 1, False, "The formula is $f/f'$, not $f'/f$."),
+        (x0 - f(x0), False, "You forgot to divide by $f'(x_i)$."),
+        (math.sqrt(c), False, "This is the root itself, not one Newton step."),
+    ], 4)
+    prompt = f"One Newton–Raphson step for $f(x) = x^2 - {c}$ from $x_0 = {x0:g}$ gives $x_1 =$"
+    expl = f"$x_1 = {x0:g} - \\dfrac{{{x0:g}^2 - {c}}}{{2\\cdot{x0:g}}} = {x1:.4f}$."
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def secant_step_value(rng):
+    a = int(rng.integers(1, 4))
+    c = int(rng.integers(3, 12))
+    f = lambda x: a * x ** 3 - c
+    xm1, x0 = float(rng.integers(0, 2)), float(rng.integers(2, 4))
+    x1 = R.secant_step(f, (xm1, x0))[1]
+    opts = _options((x1, True, "Correct."), [
+        (x0 - f(x0) * (x0 - xm1) / (f(xm1) - f(x0)), False, "The two differences must be taken in the same order."),
+        ((xm1 + x0) / 2, False, "This is a bisection step."),
+        (x0 - f(x0) / (3 * a * x0 ** 2), False, "This is the Newton–Raphson step (exact derivative)."),
+    ], 4)
+    prompt = (f"Secant method for $f(x) = {a if a > 1 else ''}x^3 - {c}$ with $x_{{-1}} = {xm1:g}$, "
+              f"$x_0 = {x0:g}$. What is $x_1$?")
+    expl = (f"$x_1 = x_0 - \\dfrac{{f(x_0)(x_{{-1}} - x_0)}}{{f(x_{{-1}}) - f(x_0)}} = {x0:g} - "
+            f"\\dfrac{{{f(x0):g}\\,({xm1:g} - {x0:g})}}{{{f(xm1):g} - {f(x0):g}}} = {x1:.4f}$.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+# ---------------------------------------------------------------------------
+# Lectures 8–10
+# ---------------------------------------------------------------------------
+
+def _mat_tex(M):
+    return "\\begin{bmatrix}" + "\\\\ ".join(" & ".join(f"{v:g}" for v in row) for row in M) + "\\end{bmatrix}"
+
+
+@generator
+def gauss_seidel_first_step(rng):
+    A = rng.integers(-3, 4, (3, 3)).astype(float)
+    np.fill_diagonal(A, rng.integers(5, 10, 3))
+    b = rng.integers(-15, 16, 3).astype(float)
+    s = LA.gauss_seidel_step(A, b, [0, 0, 0])
+    j = LA.jacobi_step(A, b, [0, 0, 0])
+    opts = _options((s[2], True, "Correct."), [
+        (j[2], False, "This is the Jacobi value (old values used)."),
+        (b[2], False, "Divide by the diagonal element and include the other terms."),
+        (-s[2], False, "Sign error."),
+    ], 4)
+    prompt = (f"For $[A] = {_mat_tex(A)}$, $\\{{B\\}} = ({b[0]:g}, {b[1]:g}, {b[2]:g})^T$ and the start "
+              f"$(0, 0, 0)$, what is $x_3$ after **one Gauss–Seidel** iteration?")
+    expl = (f"$x_1 = {s[0]:.4f}$, $x_2 = {s[1]:.4f}$ (with the new $x_1$), "
+            f"$x_3 = ({b[2]:g} - ({A[2, 0]:g})x_1 - ({A[2, 1]:g})x_2)/{A[2, 2]:g} = {s[2]:.4f}$.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def lu_factor_value(rng):
+    A = rng.integers(-5, 6, (3, 3)).astype(float)
+    np.fill_diagonal(A, rng.integers(4, 9, 3))
+    L, U = LA.lu_decompose(A)
+    opts = _options((L[1, 0], True, "Correct."), [
+        (-L[1, 0], False, "$l_{21} = a_{21}/a_{11}$ – no minus sign."),
+        (A[0, 0] / A[1, 0] if A[1, 0] else 1.0, False, "Inverted ratio."),
+        (U[1, 1], False, "This is $u_{22}$."),
+    ], 4)
+    prompt = f"In the LU decomposition (no pivoting) of $[A] = {_mat_tex(A)}$, what is $l_{{21}}$?"
+    expl = f"$l_{{21}} = f_{{21}} = a_{{21}}/a_{{11}} = {A[1, 0]:g}/{A[0, 0]:g} = {L[1, 0]:.4f}$."
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def row_sum_norm_value(rng):
+    A = rng.integers(-9, 10, (3, 3)).astype(float)
+    n = LA.row_sum_norm(A)
+    col = float(np.max(np.sum(np.abs(A), axis=0)))
+    opts = _options((n, True, "Correct."), [
+        (float(np.max(np.sum(A, axis=1))), False, "Take absolute values before summing."),
+        (col, False, "This is the column-sum norm."),
+        (float(np.max(np.abs(A))), False, "This is the largest element, not the largest row sum."),
+        (float(np.sum(np.abs(A))), False, "Sum each row separately and take the largest row sum."),
+        (float(np.min(np.sum(np.abs(A), axis=1))), False, "The norm is the **largest** row sum."),
+    ], 1)
+    prompt = f"What is the row-sum norm $\\|A\\|_\\infty$ of $[A] = {_mat_tex(A)}$?"
+    expl = "Row sums of absolute values: " + ", ".join(f"{v:g}" for v in np.sum(np.abs(A), axis=1)) + f"; the largest is {n:g}."
     return {"prompt": prompt, "options": opts, "explanation": expl}

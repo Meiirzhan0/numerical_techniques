@@ -1,0 +1,129 @@
+# Question bank – Lecture 11: One-dimensional unconstrained optimization
+id: lecture11
+title: "Lecture 11 – Optimization: One-Dimensional Unconstrained Case"
+lecture: 11
+description: "Optimization problems, golden-section search, its error bound, Newton's method and the modified secant method."
+questions_per_attempt: 8
+pass_mark: 0.7
+questions:
+  - id: root-vs-opt
+    topic: introduction
+    prompt: "Optimization of a smooth function $f(x)$ can be reduced to root finding for"
+    options:
+      - text: "$f'(x) = 0$"
+        correct: true
+        feedback: "Correct."
+      - text: "$f(x) = 0$"
+        feedback: "That gives roots, not optima."
+      - text: "$f''(x) = 0$"
+        feedback: "That gives inflection points."
+      - text: "$f(x) = f'(x)$"
+        feedback: "No."
+    explanation: "Open methods such as Newton's method find a root of $f'$."
+
+  - id: max-min
+    topic: introduction
+    prompt: "A point $x^*$ maximizing $f(x)$"
+    options:
+      - text: "minimizes $-f(x)$"
+        correct: true
+        feedback: "Correct."
+      - text: "minimizes $1/f(x)$ in every case"
+        feedback: "Not if $f$ changes sign."
+      - text: "maximizes $f'(x)$"
+        feedback: "No."
+      - text: "is always a root of $f$"
+        feedback: "No."
+    explanation: "Maximizing and minimizing are the same problem up to a sign."
+
+  - id: golden-d
+    topic: golden-section search
+    prompt: "For $x_l = 0.5$ and $x_u = 4$, the golden-section distance $d$ is"
+    verify: "round(O.GOLDEN_R * 3.5, 4)"
+    options:
+      - text: "2.1631"
+        correct: true
+        feedback: "Correct: $0.618 \\times 3.5$."
+      - text: "1.75"
+        feedback: "That is half the interval (bisection)."
+      - text: "1.3369"
+        feedback: "That is $(1 - R)(x_u - x_l)$."
+      - text: "5.6631"
+        feedback: "Multiply by $R$, not by $1 + R$."
+    explanation: "$d = \\frac{\\sqrt5 - 1}{2}(x_u - x_l)$; $x_1 = 2.6631$, $x_2 = 1.8369$."
+
+  - id: golden-discard
+    topic: golden-section search
+    prompt: "Searching for a **maximum**, $f(x_2) > f(x_1)$ (with $x_2 < x_1$). Which part is discarded?"
+    options:
+      - text: "$[x_1, x_u]$ – $x_1$ becomes the new $x_u$"
+        correct: true
+        feedback: "Correct."
+      - text: "$[x_l, x_2]$ – $x_2$ becomes the new $x_l$"
+        feedback: "That is the case $f(x_1) > f(x_2)$."
+      - text: "$[x_2, x_1]$"
+        feedback: "The interior points are kept."
+      - text: "nothing – both points are recomputed"
+        feedback: "One point is reused, one new evaluation is needed."
+    explanation: "The maximum of a unimodal function cannot lie to the right of $x_1$ in this case."
+
+  - id: golden-evals
+    topic: golden-section search
+    prompt: "How many new function evaluations does one golden-section iteration need?"
+    options:
+      - text: "1"
+        correct: true
+        feedback: "Correct – the golden ratio makes one old interior point reusable."
+      - text: "2"
+        feedback: "Only one interior point is new."
+      - text: "4"
+        feedback: "No."
+      - text: "0"
+        feedback: "A new point must be evaluated."
+    explanation: "This is the whole point of choosing $R = 0.618\\ldots$"
+
+  - id: newton-opt
+    topic: Newton's method
+    prompt: "Newton's method for an optimum uses the iteration"
+    options:
+      - text: "$x_{i+1} = x_i - f'(x_i)/f''(x_i)$"
+        correct: true
+        feedback: "Correct – Eq. (13.8)."
+      - text: "$x_{i+1} = x_i - f(x_i)/f'(x_i)$"
+        feedback: "That finds roots of $f$."
+      - text: "$x_{i+1} = x_i + f'(x_i)$"
+        feedback: "That is a fixed-step gradient move."
+      - text: "$x_{i+1} = x_i - f''(x_i)/f'(x_i)$"
+        feedback: "Inverted."
+    explanation: "Newton–Raphson applied to $g = f'$."
+
+  - id: newton-first
+    topic: Newton's method
+    prompt: "For $f(x) = 2\\sin x - x^2/10$, one Newton step from $x_0 = 2.5$ gives"
+    verify: "round(O.newton_opt_step(lambda x: 2*math.cos(x) - x/5, lambda x: -2*math.sin(x) - 0.2, 2.5), 4)"
+    options:
+      - text: "0.9951"
+        correct: true
+        feedback: "Correct."
+      - text: "1.4276"
+        feedback: "That is the converged optimum."
+      - text: "2.5"
+        feedback: "That is the start."
+      - text: "4.0049"
+        feedback: "Sign error."
+    explanation: "$f'(2.5) = -2.102$, $f''(2.5) = -1.397$: $x_1 = 2.5 - (-2.102)/(-1.397) = 0.9951$."
+
+  - id: mod-secant
+    topic: modified secant
+    prompt: "The modified secant method for optimization is useful because"
+    options:
+      - text: "it needs no analytical derivatives (black-box functions)"
+        correct: true
+        feedback: "Correct."
+      - text: "it always finds the global optimum"
+        feedback: "Like Newton's method it finds a nearby stationary point."
+      - text: "it needs no starting value"
+        feedback: "It needs one."
+      - text: "it brackets the optimum"
+        feedback: "It is an open method."
+    explanation: "$f'$ and $f''$ are replaced by central finite differences with a small step $\\Delta$."

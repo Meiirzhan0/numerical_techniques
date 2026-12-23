@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from typing import Callable, Sequence
 import warnings
 
+import math
+
 import numpy as np
 
 from .errors import (ConvergenceError, InputError, NumericalError, as_point,
@@ -32,6 +34,17 @@ from .errors import (ConvergenceError, InputError, NumericalError, as_point,
 
 __all__ = [
     "OptimizationResult",
+    "GOLDEN_R",
+    "golden_section_init",
+    "golden_section_step",
+    "golden_section_error",
+    "golden_section",
+    "newton_opt_step",
+    "newton_optimize",
+    "chain_points",
+    "polygon_area",
+    "chain_area_fitness",
+    "regular_polygon_area",
     "mod_secant_step",
     "mod_secant_optimize",
     "random_search_step",
@@ -50,6 +63,14 @@ __all__ = [
 ]
 
 __lectures__ = {name: [12] for name in __all__}
+__lectures__.update({name: [11] for name in ("GOLDEN_R", "golden_section_init", "golden_section_step",
+                                             "golden_section_error", "golden_section", "newton_opt_step",
+                                             "newton_optimize")})
+__lectures__.update({"mod_secant_step": [11, 12], "mod_secant_optimize": [11, 12], "golden_section": [11, 13],
+                     "crossover": [12, 13], "mutate": [12, 13], "genetic_step": [12, 13],
+                     "genetic_algorithm": [12, 13], "OptimizationResult": [11, 12, 13]})
+__lectures__.update({name: [13] for name in ("chain_points", "polygon_area", "chain_area_fitness",
+                                             "regular_polygon_area")})
 
 Objective = Callable[[np.ndarray], float]
 
@@ -619,3 +640,184 @@ def steepest_ascent(f: Objective, p0, delta: float = 1e-3, n_iter: int = 6,
             raise ConvergenceError(message, result)
         warnings.warn(message, RuntimeWarning, stacklevel=2)
     return result
+
+
+# ---------------------------------------------------------------------------
+# One-dimensional optimization: golden-section search, Newton (Lecture 11)
+# ---------------------------------------------------------------------------
+
+#: The golden ratio :math:`R = (\sqrt5 - 1)/2 \approx 0.618`.
+GOLDEN_R = (math.sqrt(5) - 1) / 2
+
+
+def golden_section_init(f: Callable[[float], float], xl: float, xu: float):
+    r"""Initial golden-section state ``(xl, fl, x2, f2, x1, f1, xu, fu, d)`` with
+    :math:`d = R(x_u - x_l)`, :math:`x_1 = x_l + d`, :math:`x_2 = x_u - d`.
+
+    Examples
+    --------
+    >>> s = golden_section_init(lambda x: 2*math.sin(x) - x**2/10, 0.5, 4.0)
+    >>> [round(v, 6) for v in s]
+    [0.5, 0.933851, 1.836881, 1.592202, 2.663119, 0.211629, 4.0, -3.113605, 2.163119]
+    """
+    if not xl < xu:
+        raise InputError("xl must be smaller than xu")
+    d = GOLDEN_R * (xu - xl)
+    x1, x2 = xl + d, xu - d
+    return (float(xl), float(f(xl)), x2, float(f(x2)), x1, float(f(x1)), float(xu), float(f(xu)), d)
+
+
+def golden_section_step(f: Callable[[float], float], state):
+    r"""One golden-section iteration for a **maximum** (one new function evaluation).
+
+    If :math:`f(x_2) > f(x_1)` the part :math:`[x_1, x_u]` is discarded (:math:`x_1` becomes
+    :math:`x_u`, the old :math:`x_2` becomes the new :math:`x_1`); otherwise :math:`[x_l, x_2]` is
+    discarded (:math:`x_2` becomes :math:`x_l`, the old :math:`x_1` becomes the new :math:`x_2`).
+
+    Examples
+    --------
+    >>> f = lambda x: 2*math.sin(x) - x**2/10
+    >>> s = golden_section_step(f, golden_section_init(f, 0.5, 4.0))
+    >>> [round(v, 6) for v in s[:4]]
+    [0.5, 0.933851, 1.326238, 1.764598]
+    """
+    xl, fl, x2, f2, x1, f1, xu, fu, _ = state
+    if f2 > f1:
+        d = GOLDEN_R * (x1 - xl)
+        x2n = x1 - d
+        return (xl, fl, x2n, float(f(x2n)), x2, f2, x1, f1, d)
+    d = GOLDEN_R * (xu - x2)
+    x1n = x2 + d
+    return (x2, f2, x1, f1, x1n, float(f(x1n)), xu, fu, d)
+
+
+def golden_section_error(state) -> float:
+    r"""Approximate relative error :math:`\varepsilon_a = (1 - R)\left|\dfrac{x_u - x_l}{x_{opt}}\right|`
+    (Chapra §13.1), :math:`x_{opt}` being the best interior point."""
+    xl, fl, x2, f2, x1, f1, xu, fu, _ = state
+    xopt = x2 if f2 > f1 else x1
+    return (1 - GOLDEN_R) * abs((xu - xl) / xopt) if xopt != 0 else math.inf
+
+
+def golden_section(f: Callable[[float], float], xl: float, xu: float, es: float = 1e-4,
+                   max_iter: int = 100, maximize: bool = True) -> OptimizationResult:
+    r"""Golden-section search for the maximum (or minimum) of a unimodal function on ``[xl, xu]``.
+
+    ``history['states']`` holds all states; ``path`` the best point of each iteration.
+
+    Examples
+    --------
+    >>> r = golden_section(lambda x: 2*math.sin(x) - x**2/10, 0, 4, es=1e-8)
+    >>> round(r.x, 5), round(r.fx, 5)
+    (1.42755, 1.77573)
+    """
+    g = f if maximize else (lambda x: -f(x))
+    state = golden_section_init(g, xl, xu)
+    states = [state]
+    for k in range(int(max_iter)):
+        state = golden_section_step(g, state)
+        states.append(state)
+        if golden_section_error(state) < es:
+            break
+    best = [(s[2], s[3]) if s[3] > s[5] else (s[4], s[5]) for s in states]
+    x, gx = best[-1]
+    return OptimizationResult(x=x, fx=gx if maximize else -gx, path=np.array([b[0] for b in best]),
+                              n_iter=len(states) - 1, n_eval=len(states) + 3,
+                              converged=golden_section_error(state) < es,
+                              message=f"golden-section search: {len(states) - 1} iterations",
+                              history={"states": states, "errors": [golden_section_error(s) for s in states]})
+
+
+def newton_opt_step(df: Callable[[float], float], d2f: Callable[[float], float], x: float) -> float:
+    r"""Newton's method for an optimum: :math:`x_{i+1} = x_i - f'(x_i)/f''(x_i)` (Eq. 13.8).
+
+    Examples
+    --------
+    >>> round(newton_opt_step(lambda x: 2*math.cos(x) - x/5, lambda x: -2*math.sin(x) - 0.2, 2.5), 6)
+    0.995082
+    """
+    d2 = float(d2f(x))
+    if d2 == 0:
+        raise NumericalError(f"f''(x) = 0 at x = {x}")
+    return x - float(df(x)) / d2
+
+
+def newton_optimize(df, d2f, x0: float, n_iter: int = 5):
+    """Iterates of Newton's method for an optimum (list starting with ``x0``)."""
+    xs = [float(x0)]
+    for _ in range(int(n_iter)):
+        xs.append(newton_opt_step(df, d2f, xs[-1]))
+    return xs
+
+
+# ---------------------------------------------------------------------------
+# Constrained optimization with penalty functions (Lecture 13)
+# ---------------------------------------------------------------------------
+
+def chain_points(angles, length: float = 1.0) -> np.ndarray:
+    """Vertices of a chain of equal segments with the given direction angles (starts at the origin).
+
+    Examples
+    --------
+    >>> chain_points([0, math.pi / 2]).round(12).tolist()
+    [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]]
+    """
+    a = np.asarray(angles, dtype=float)
+    steps = length * np.column_stack([np.cos(a), np.sin(a)])
+    return np.vstack([[0.0, 0.0], np.cumsum(steps, axis=0)])
+
+
+def polygon_area(points) -> float:
+    """Area of a simple polygon (shoelace formula; vertices in order, closed automatically).
+
+    Examples
+    --------
+    >>> polygon_area([[0, 0], [1, 0], [1, 1], [0, 1]])
+    1.0
+    """
+    p = np.asarray(points, dtype=float)
+    x, y = p[:, 0], p[:, 1]
+    return float(abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))) / 2)
+
+
+def _self_intersecting(p) -> bool:
+    n = len(p)
+    segs = [(p[i], p[(i + 1) % n]) for i in range(n)]
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            a, b = segs[i]
+            c, d = segs[j]
+            if (cross(a, b, c) * cross(a, b, d) < 0) and (cross(c, d, a) * cross(c, d, b) < 0):
+                return True
+    return False
+
+
+def chain_area_fitness(angles, k: float = 3.0, length: float = 1.0) -> float:
+    r"""Fitness of a closed chain: polygon area minus the penalty :math:`k\,|l_n - l|`.
+
+    The ``n - 1`` angles fix ``n - 1`` segments; the closing segment :math:`l_n` (back to the
+    origin) generally has the wrong length – the penalty discourages this. Self-intersecting
+    polygons get a very low fitness.
+    """
+    p = chain_points(angles, length)
+    closing = float(np.hypot(*p[-1]))
+    if _self_intersecting(p):
+        return -100.0
+    return polygon_area(p) - k * abs(closing - length)
+
+
+def regular_polygon_area(n: int, side: float = 1.0) -> float:
+    r"""Area of the regular n-gon with the given side: :math:`\dfrac{n s^2}{4\tan(\pi/n)}`.
+
+    Examples
+    --------
+    >>> round(regular_polygon_area(15), 6)
+    17.642363
+    """
+    return n * side ** 2 / (4 * math.tan(math.pi / n))

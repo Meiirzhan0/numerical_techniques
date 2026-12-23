@@ -35,14 +35,20 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-MODULES = ["odes", "functional", "accuracy", "roots", "optimization", "interpolation",
-           "symbolic", "plotting", "widgets", "tools", "exercises", "style", "errors"]
+MODULES = ["odes", "functional", "accuracy", "roots", "linalg", "optimization", "regression", "interpolation",
+           "splines", "fourier", "integration", "symbolic", "plotting", "widgets", "tools", "exercises", "style",
+           "errors"]
 MODULE_BLURB = {
-    "odes": "Ordinary differential equations: Euler's method, the falling-parachutist model.",
+    "odes": "Ordinary differential equations: Euler's method, Runge–Kutta methods (general form, RK2, RK4), step halving, adaptive step control, systems.",
     "functional": "Functional-programming helpers: nest, nest_list, nest_while_list (Mathematica's Nest family).",
     "accuracy": "Error definitions, stopping criterion, series and Taylor approximations, finite differences, number representation.",
-    "roots": "Roots of equations: bracketing methods (bisection, …) with iteration histories.",
-    "optimization": "Multidimensional unconstrained optimization: random search, genetic algorithm, gradient, univariate search, steepest ascent.",
+    "roots": "Roots of equations: bisection, false position (modified), fixed-point iteration, Newton–Raphson, secant methods, multiple roots, Newton's method for nonlinear systems.",
+    "linalg": "Linear algebraic systems: row operations, Jacobi and Gauss–Seidel iteration, naive and pivoting Gauss elimination, Gauss–Jordan, LU decomposition, inverse, norms and condition numbers.",
+    "regression": "Statistics and least squares: mean, standard deviation, linear/polynomial/multiple linear regression, r², standard error, Cook's distance, normal equations, nonlinear least squares.",
+    "splines": "Linear, quadratic and cubic (natural) splines as linear systems; Runge's function.",
+    "fourier": "Sinusoid fitting, Fourier series (real and complex), line spectra, sampling, DFT and FFT helpers.",
+    "integration": "Newton–Cotes formulas (trapezoidal, Simpson 1/3 and 3/8), unequal segments, Richardson extrapolation, high-accuracy finite-difference derivatives.",
+    "optimization": "Optimization: golden-section search, Newton's method, random search, genetic algorithm, gradient, univariate search, steepest ascent, chain-area problem.",
     "interpolation": "Linear/quadratic interpolation, divided differences, Newton and Lagrange polynomials, error estimates.",
     "symbolic": "SymPy versions of the lecture formulas (general Newton/Lagrange polynomials, divided differences, gradients).",
     "plotting": "Consistently styled figures used in lectures, tests and exercises.",
@@ -53,7 +59,7 @@ MODULE_BLURB = {
     "errors": "Exceptions and input validation shared by all modules.",
 }
 LECTURE_KEYWORDS = {
-    14: ("interp", "lagrange", "newton", "divided", "fdd", "x_brackets", "error_estimate", "data_",
+    16: ("interp", "lagrange", "newton", "divided", "fdd", "x_brackets", "error_estimate", "data_",
         "relative_error", "order_coeff", "quadratic", "monomial", "unique_polynomials", "basis", "X", "F"),
     12: ("optim", "secant", "random", "genetic", "crossover", "mutate", "gradient", "univariate",
         "point_along", "line_function", "steepest", "surface", "population", "convergence",

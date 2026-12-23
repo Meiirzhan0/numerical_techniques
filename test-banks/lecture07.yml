@@ -1,0 +1,129 @@
+# Question bank – Lecture 7: Divergence, multiple roots, nonlinear systems
+id: lecture07
+title: "Lecture 7 – Open Methods: Divergence, Multiple Roots, Nonlinear Systems"
+lecture: 7
+description: "Divergence of Newton–Raphson, multiple roots and the modified Newton–Raphson method, Newton's method for systems."
+questions_per_attempt: 8
+pass_mark: 0.7
+questions:
+  - id: start-value
+    topic: divergence
+    prompt: "Newton–Raphson for $f(x) = e^{-0.5x}(4 - x) - 2$ diverges from $x_0 = 8$ because"
+    options:
+      - text: "the slope on the flat tail is tiny, so the tangent throws the estimate far away"
+        correct: true
+        feedback: "Correct."
+      - text: "the function has no root"
+        feedback: "It has a root at 0.8857."
+      - text: "the derivative cannot be computed"
+        feedback: "$f'$ exists everywhere."
+      - text: "8 is a multiple root"
+        feedback: "$f(8) \\ne 0$."
+    explanation: "From $x_0 = 2$ the method converges in a few steps; the starting value decides."
+
+  - id: even-root-bracket
+    topic: multiple roots
+    prompt: "Why can bisection not be used for the double root of $f(x) = (x - 3)(x - 1)^2$ at $x = 1$?"
+    options:
+      - text: "The function does not change sign at an even multiple root."
+        correct: true
+        feedback: "Correct."
+      - text: "The function is not continuous."
+        feedback: "It is a polynomial."
+      - text: "Bisection cannot find roots of polynomials."
+        feedback: "It can, if they are bracketed."
+      - text: "Because $f'(1) \\ne 0$."
+        feedback: "Actually $f'(1) = 0$."
+    explanation: "Even multiple roots touch the axis without crossing it."
+
+  - id: nr-linear
+    topic: multiple roots
+    prompt: "For a **double** root, standard Newton–Raphson converges"
+    options:
+      - text: "linearly (the error roughly halves each iteration)"
+        correct: true
+        feedback: "Correct."
+      - text: "quadratically"
+        feedback: "Only for simple roots."
+      - text: "not at all"
+        feedback: "It converges, but slowly."
+      - text: "cubically"
+        feedback: "No."
+    explanation: "With $x_0 = 0$ on Eq. (6.11): 0.43, 0.69, 0.83, 0.91, 0.96, …"
+
+  - id: modified-nr
+    topic: modified Newton–Raphson
+    prompt: "The modified Newton–Raphson formula for multiple roots is"
+    options:
+      - text: "$x_{i+1} = x_i - \\dfrac{f(x_i)f'(x_i)}{[f'(x_i)]^2 - f(x_i)f''(x_i)}$"
+        correct: true
+        feedback: "Correct – Eq. (6.16)."
+      - text: "$x_{i+1} = x_i - \\dfrac{f(x_i)}{f'(x_i)}$"
+        feedback: "That is the standard formula."
+      - text: "$x_{i+1} = x_i - \\dfrac{f'(x_i)}{f''(x_i)}$"
+        feedback: "That is Newton's method for optimization."
+      - text: "$x_{i+1} = x_i - \\dfrac{2f(x_i)}{f'(x_i)}$"
+        feedback: "That works only if the multiplicity (2) is known."
+    explanation: "It applies Newton–Raphson to $u(x) = f(x)/f'(x)$, which has a simple root."
+
+  - id: mnr-first
+    topic: modified Newton–Raphson
+    prompt: "First modified Newton–Raphson step for $f(x) = x^3 - 5x^2 + 7x - 3$ from $x_0 = 0$:"
+    verify: "round(R.modified_newton_step(lambda x: x**3 - 5*x**2 + 7*x - 3, lambda x: 3*x**2 - 10*x + 7, lambda x: 6*x - 10, 0.0), 4)"
+    options:
+      - text: "1.1053"
+        correct: true
+        feedback: "Correct."
+      - text: "0.4286"
+        feedback: "That is the standard Newton–Raphson step."
+      - text: "1.0"
+        feedback: "That is the root itself."
+      - text: "0.3"
+        feedback: "Check $f'(0) = 7$ and $f''(0) = -10$."
+    explanation: "$x_1 = 0 - \\dfrac{(-3)(7)}{49 - (-3)(-10)} = 21/19 = 1.1053$."
+
+  - id: jacobian
+    topic: nonlinear systems
+    prompt: "For $u = x^2 + xy - 10$, $v = y + 3xy^2 - 57$, the Jacobian is"
+    options:
+      - text: "$\\begin{bmatrix}2x + y & x\\\\ 3y^2 & 1 + 6xy\\end{bmatrix}$"
+        correct: true
+        feedback: "Correct."
+      - text: "$\\begin{bmatrix}2x + y & 3y^2\\\\ x & 1 + 6xy\\end{bmatrix}$"
+        feedback: "Transposed: rows belong to the equations."
+      - text: "$\\begin{bmatrix}2x & x\\\\ 3y^2 & 6xy\\end{bmatrix}$"
+        feedback: "Some terms are missing."
+      - text: "$\\begin{bmatrix}2 & 1\\\\ 0 & 6\\end{bmatrix}$"
+        feedback: "Those are second derivatives."
+    explanation: "Row $k$ holds the partial derivatives of equation $k$."
+
+  - id: system-step
+    topic: nonlinear systems
+    prompt: "One Newton–Raphson step for Eq. (6.19) from $(1.5, 3.5)$ gives $x_1 \\approx$"
+    verify: "round(float(R.newton_system_step(lambda p: [p[0]**2 + p[0]*p[1] - 10, p[1] + 3*p[0]*p[1]**2 - 57], lambda p: [[2*p[0] + p[1], p[0]], [3*p[1]**2, 1 + 6*p[0]*p[1]]], [1.5, 3.5])[0]), 4)"
+    options:
+      - text: "2.036"
+        correct: true
+        feedback: "Correct ($y_1 = 2.8439$)."
+      - text: "1.5"
+        feedback: "That is the start."
+      - text: "2.0"
+        feedback: "That is the solution after convergence."
+      - text: "1.964"
+        feedback: "Sign error in the correction."
+    explanation: "Solve $J\\Delta = -(u, v)$ at $(1.5, 3.5)$: $u = -2.5$, $v = 1.625$, $\\det J = 156.125$."
+
+  - id: singular-jac
+    topic: nonlinear systems
+    prompt: "Starting Newton's method for Eq. (6.19) at $(0, 0)$ fails because"
+    options:
+      - text: "the Jacobian determinant is zero there"
+        correct: true
+        feedback: "Correct."
+      - text: "$(0, 0)$ is a solution"
+        feedback: "$u(0, 0) = -10$."
+      - text: "the method needs negative values"
+        feedback: "No."
+      - text: "the system is linear"
+        feedback: "It is nonlinear."
+    explanation: "$\\det J = 2x + y + 12x^2y + 3xy^2 = 0$ at the origin."

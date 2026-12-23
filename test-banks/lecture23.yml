@@ -1,0 +1,113 @@
+# Question bank – Lecture 23: adaptive RK, systems of ODEs
+id: lecture23
+title: "Lecture 23 – Adaptive Runge–Kutta Methods, Systems of ODEs"
+lecture: 23
+description: "Step halving, step-size control, systems of first-order ODEs, higher-order ODEs as systems."
+questions_per_attempt: 6
+pass_mark: 0.7
+questions:
+  - id: why-adaptive
+    topic: adaptive RK
+    prompt: "Adaptive step-size methods are advantageous when"
+    options:
+      - text: "the solution has regions of gradual change and regions of abrupt change"
+        correct: true
+        feedback: "Correct."
+      - text: "the solution is a straight line"
+        feedback: "Then any step works."
+      - text: "the ODE has no initial condition"
+        feedback: "No."
+      - text: "only one step is needed"
+        feedback: "No."
+    explanation: "A constant step would have to be small everywhere."
+
+  - id: halving
+    topic: step halving
+    prompt: "In step halving, the local error is estimated as"
+    options:
+      - text: "the difference between one step of size $h$ and two steps of size $h/2$"
+        correct: true
+        feedback: "Correct."
+      - text: "the difference between Euler and RK4"
+        feedback: "Embedded methods do something similar, but that is not step halving."
+      - text: "$h^2$"
+        feedback: "No."
+      - text: "the difference of two successive steps"
+        feedback: "No."
+    explanation: "Both predictions use the same RK method."
+
+  - id: halving-value
+    topic: step halving
+    prompt: "For $dy/dx = -2x^3 + 12x^2 - 20x + 8.5$, $y(0) = 1$, $h = 0.5$, the step-halving error estimate of Euler's method is"
+    verify: "round(D.step_halving_error(lambda x, y: -2*x**3 + 12*x**2 - 20*x + 8.5, 0.0, 1.0, 0.5, 'euler')['delta'], 6)"
+    options:
+      - text: "1.070312"
+        correct: true
+        feedback: "Correct: 5.25 − 4.1796875."
+      - text: "0.044434"
+        feedback: "That is Ralston's method."
+      - text: "0.0"
+        feedback: "That is RK4."
+      - text: "2.03125"
+        feedback: "No."
+    explanation: "Euler's method has a considerable error."
+
+  - id: control
+    topic: step-size control
+    prompt: "If the present error $\\Delta_{present}$ is larger than the desired $\\Delta_{new}$, the step size is"
+    options:
+      - text: "decreased: $h_{new} = h\\,|\\Delta_{new}/\\Delta_{present}|^{0.2}$"
+        correct: true
+        feedback: "Correct."
+      - text: "increased by a factor 4"
+        feedback: "That is the upper limit for very small errors."
+      - text: "kept"
+        feedback: "No."
+      - text: "set to zero"
+        feedback: "No."
+    explanation: "Exponent 0.2 for decreasing, 0.25 for increasing, with a safety factor 0.9."
+
+  - id: higher-order
+    topic: systems
+    prompt: "To solve $\\ddot y = g - \\frac bm\\dot y^2$ with an RK method, we"
+    options:
+      - text: "introduce $y_1 = \\dot y$, $y_2 = y$ and solve the first-order system"
+        correct: true
+        feedback: "Correct."
+      - text: "need a special second-order RK formula"
+        feedback: "The standard methods suffice."
+      - text: "drop the drag term"
+        feedback: "No."
+      - text: "integrate twice with the trapezoidal rule"
+        feedback: "No."
+    explanation: "$y_1' = g - \\frac bm y_1^2$, $y_2' = y_1$; two initial conditions."
+
+  - id: system-euler
+    topic: systems
+    prompt: "One Euler step ($h = 0.5$) for $y_1' = -0.5y_1$, $y_2' = 4 - 0.3y_2 - 0.1y_1$ from $y_1 = 4$, $y_2 = 6$ gives"
+    options:
+      - text: "$y_1 = 3$, $y_2 = 6.9$"
+        correct: true
+        feedback: "Correct."
+      - text: "$y_1 = 2$, $y_2 = 7.8$"
+        feedback: "That is h = 1."
+      - text: "$y_1 = 3.1152$, $y_2 = 6.8577$"
+        feedback: "That is RK4."
+      - text: "$y_1 = 4$, $y_2 = 6$"
+        feedback: "That is the start."
+    explanation: "Slopes −2 and 1.8, times 0.5."
+
+  - id: system-k
+    topic: systems
+    prompt: "When RK4 is applied to a system, the slopes $k_1$ of **all** equations must be computed"
+    options:
+      - text: "before any $k_2$, since $k_2$ uses all of them"
+        correct: true
+        feedback: "Correct – treat $y$ and $f$ as vectors."
+      - text: "after the $k_4$ values"
+        feedback: "No."
+      - text: "only for the first equation"
+        feedback: "No."
+      - text: "with different step sizes"
+        feedback: "No."
+    explanation: "With vector-valued $f$ the scalar code works unchanged."

@@ -30,4 +30,4 @@ def test_style_files_exist():
     assert style.mpl_style_files(12)
     css = style.css_text(12)
     assert "--nt-primary" in css and "Lecture 12" in css
-    assert "Lecture 14" in style.css_text(14)
+    assert "Lecture 16" in style.css_text(16)

@@ -4,21 +4,55 @@ id: cumulative
 title: "Cumulative test – whole course"
 lecture: null
 description: "Random selection from all lecture tests plus questions that combine topics."
-questions_per_attempt: 15
+questions_per_attempt: 20
 pass_mark: 0.7
 include:
   - bank: lecture01
     count: 1
   - bank: lecture02
-    count: 2
+    count: 1
   - bank: lecture03
-    count: 2
+    count: 1
   - bank: lecture04
-    count: 2
+    count: 1
+  - bank: lecture05
+    count: 1
+  - bank: lecture06
+    count: 1
+  - bank: lecture07
+    count: 1
+  - bank: lecture08
+    count: 1
+  - bank: lecture09
+    count: 1
+  - bank: lecture10
+    count: 1
+  - bank: lecture11
+    count: 1
   - bank: lecture12
-    count: 3
+    count: 2
+  - bank: lecture13
+    count: 1
   - bank: lecture14
-    count: 3
+    count: 1
+  - bank: lecture15
+    count: 1
+  - bank: lecture16
+    count: 2
+  - bank: lecture17
+    count: 1
+  - bank: lecture18
+    count: 1
+  - bank: lecture19
+    count: 1
+  - bank: lecture20
+    count: 1
+  - bank: lecture21
+    count: 1
+  - bank: lecture22
+    count: 1
+  - bank: lecture23
+    count: 1
 questions:
   - id: pump-workflow
     topic: cross-topic

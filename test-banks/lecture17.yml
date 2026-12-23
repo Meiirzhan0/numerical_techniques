@@ -1,0 +1,113 @@
+# Question bank – Lecture 17: More on polynomial interpolation, splines
+id: lecture17
+title: "Lecture 17 – More on Polynomial Interpolation, Spline Interpolation"
+lecture: 17
+description: "Runge's phenomenon, inverse interpolation, extrapolation, linear/quadratic/cubic splines."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: runge
+    topic: high-order interpolation
+    prompt: "Interpolating Runge's function $1/(1 + 25x^2)$ at more and more equally spaced points with one polynomial"
+    options:
+      - text: "produces growing oscillations near the ends of the interval"
+        correct: true
+        feedback: "Correct – Runge's phenomenon."
+      - text: "converges uniformly to the function"
+        feedback: "Not for equally spaced points."
+      - text: "is exact once 11 points are used"
+        feedback: "The 10th-order polynomial oscillates strongly."
+      - text: "gives the same result as a cubic spline"
+        feedback: "The spline stays close to the function."
+    explanation: "High-order polynomials are usually to be avoided; splines are the remedy."
+
+  - id: inverse
+    topic: inverse interpolation
+    prompt: "The reliable way to find $x$ with $f(x) = f_{desired}$ from tabulated data is to"
+    options:
+      - text: "interpolate $f(x)$ and solve $f_n(x) - f_{desired} = 0$ with a root finder"
+        correct: true
+        feedback: "Correct."
+      - text: "swap $x$ and $f$ and interpolate $x(f)$"
+        feedback: "The new abscissas are not uniformly spaced: large overshoots."
+      - text: "extrapolate the data"
+        feedback: "No."
+      - text: "average the neighbouring x values"
+        feedback: "Too crude."
+    explanation: "For $f = 1/x$, swapping gave −22.98 instead of 1.25; the root approach gave 1.2734."
+
+  - id: extrapolation
+    topic: extrapolation
+    prompt: "Why is extrapolation dangerous?"
+    options:
+      - text: "Outside the data range nothing constrains the polynomial; the true curve may diverge from it."
+        correct: true
+        feedback: "Correct."
+      - text: "Because it always needs splines."
+        feedback: "No."
+      - text: "Because the data must be equally spaced."
+        feedback: "Not the reason."
+      - text: "It is not – it is as accurate as interpolation."
+        feedback: "The population example predicted 175 instead of 281 for 2000."
+    explanation: "Accuracy is best near the centre of the data and worst outside it."
+
+  - id: conditions
+    topic: splines
+    prompt: "How many conditions are needed for cubic splines through $n + 1$ points?"
+    options:
+      - text: "$4n$"
+        correct: true
+        feedback: "Correct – 4 coefficients for each of the n intervals."
+      - text: "$n + 1$"
+        feedback: "That is the number of points."
+      - text: "$3n$"
+        feedback: "That is for quadratic splines."
+      - text: "$2n$"
+        feedback: "That is for linear splines."
+    explanation: "$(m + 1)n$ conditions for splines of order $m$."
+
+  - id: natural
+    topic: splines
+    prompt: "\"Natural\" cubic splines are defined by"
+    options:
+      - text: "zero second derivatives at the end points"
+        correct: true
+        feedback: "Correct."
+      - text: "zero first derivatives at the end points"
+        feedback: "That would be a clamped condition with zero slope."
+      - text: "equal second derivatives at the interior points"
+        feedback: "That holds for all cubic splines."
+      - text: "linear first and last intervals"
+        feedback: "No."
+    explanation: "Like a free draftsman's spline beyond the last nails."
+
+  - id: continuity
+    topic: splines
+    prompt: "Which spline type has continuous first **and** second derivatives?"
+    options:
+      - text: "cubic"
+        correct: true
+        feedback: "Correct."
+      - text: "quadratic"
+        feedback: "Its second derivative jumps."
+      - text: "linear"
+        feedback: "Even its first derivative jumps."
+      - text: "none"
+        feedback: "Cubic splines have both."
+    explanation: "Cubic splines are the simplest smooth-looking choice."
+
+  - id: spline-value
+    topic: splines
+    prompt: "For the data $(3, 2.5), (4.5, 1), (7, 2.5), (9, 0.5)$, the linear spline gives $f(5) =$"
+    verify: "round(float(SPL.spline_eval([3, 4.5, 7, 9], SPL.spline_coefficients([3, 4.5, 7, 9], [2.5, 1, 2.5, 0.5], 1), 5.0)), 4)"
+    options:
+      - text: "1.3"
+        correct: true
+        feedback: "Correct: 1 + 0.6 × 0.5."
+      - text: "0.66"
+        feedback: "That is the quadratic spline."
+      - text: "1.1029"
+        feedback: "That is the cubic spline."
+      - text: "1.75"
+        feedback: "Interpolate between (4.5, 1) and (7, 2.5)."
+    explanation: "On [4.5, 7] the line is $-1.7 + 0.6x$."

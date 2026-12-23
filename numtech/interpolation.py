@@ -1,4 +1,4 @@
-r"""Polynomial interpolation: Newton and Lagrange polynomials (Lecture 14, Chapra §18.1–18.2).
+r"""Polynomial interpolation: Newton and Lagrange polynomials (Lecture 16, Chapra §18.1–18.2).
 
 Conventions used throughout the course
 --------------------------------------
@@ -38,7 +38,7 @@ __all__ = [
     "data_from_function",
 ]
 
-__lectures__ = {name: [14] for name in __all__}
+__lectures__ = {name: [16] for name in __all__}
 
 
 def _split(points):

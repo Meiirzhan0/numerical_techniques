@@ -1,0 +1,113 @@
+# Question bank – Lecture 19: Fourier integral, DFT, FFT
+id: lecture19
+title: "Lecture 19 – Fourier Integral and Transform, DFT and FFT"
+lecture: 19
+description: "Fourier integral, line spectra of pulse trains, DFT, sampling, Nyquist frequency, FFT."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: period-to-inf
+    topic: Fourier integral
+    prompt: "When the period of a pulse train is doubled, its line spectrum"
+    options:
+      - text: "gets lines twice as dense with half the amplitudes"
+        correct: true
+        feedback: "Correct."
+      - text: "keeps the same lines with doubled amplitudes"
+        feedback: "No."
+      - text: "loses every second line"
+        feedback: "Lines are added, not removed."
+      - text: "does not change"
+        feedback: "It changes."
+    explanation: "As $T \\to \\infty$ the spectrum becomes continuous: the Fourier integral."
+
+  - id: nyquist
+    topic: sampling
+    prompt: "Samples are taken every 0.001 s. The highest detectable frequency (Nyquist) is"
+    verify: "FO.sampling_info(0.1, 100)['fmax']"
+    options:
+      - text: "500.0"
+        correct: true
+        feedback: "Correct (Hz)."
+      - text: "1000.0"
+        feedback: "That is the sampling frequency."
+      - text: "10.0"
+        feedback: "That is the lowest frequency for a 0.1 s record."
+      - text: "250.0"
+        feedback: "No."
+    explanation: "$f_{max} = f_s/2 = 1/(2\\Delta t)$."
+
+  - id: fmin
+    topic: sampling
+    prompt: "The lowest frequency a DFT can detect in a record of length $t_n$ is"
+    options:
+      - text: "$1/t_n$"
+        correct: true
+        feedback: "Correct."
+      - text: "$1/\\Delta t$"
+        feedback: "That is the sampling frequency."
+      - text: "0 Hz only"
+        feedback: "The constant part (bin 0) aside, the first bin is $1/t_n$."
+      - text: "$2/t_n$"
+        feedback: "No."
+    explanation: "At least one full cycle must fit in the record."
+
+  - id: mirror
+    topic: DFT
+    prompt: "The DFT of a real 12.5 Hz cosine shows equal peaks at 12.5 Hz and −12.5 Hz. The second peak is"
+    options:
+      - text: "the mirror (negative-frequency) image – ignore it for real signals"
+        correct: true
+        feedback: "Correct."
+      - text: "a second signal component"
+        feedback: "No."
+      - text: "noise"
+        feedback: "It is exact."
+      - text: "an error of the algorithm"
+        feedback: "It is expected."
+    explanation: "Real signals have conjugate-symmetric spectra."
+
+  - id: dft-cost
+    topic: FFT
+    prompt: "The naive DFT needs $O(N^2)$ operations; the FFT needs"
+    options:
+      - text: "$O(N\\log_2N)$"
+        correct: true
+        feedback: "Correct."
+      - text: "$O(N^3)$"
+        feedback: "No."
+      - text: "$O(N)$ exactly"
+        feedback: "Slightly more than linear."
+      - text: "$O(2^N)$"
+        feedback: "No."
+    explanation: "For N = 1000 the FFT is roughly 100 times faster."
+
+  - id: alias
+    topic: sampling
+    prompt: "A 70 Hz signal sampled at 100 Hz appears in the DFT at"
+    options:
+      - text: "30 Hz (aliasing)"
+        correct: true
+        feedback: "Correct: 100 − 70."
+      - text: "70 Hz"
+        feedback: "70 Hz exceeds the Nyquist frequency of 50 Hz."
+      - text: "50 Hz"
+        feedback: "No."
+      - text: "it is not visible at all"
+        feedback: "It is visible – at the wrong frequency."
+    explanation: "Frequencies above $f_s/2$ fold back into the range $[0, f_s/2]$."
+
+  - id: seismic
+    topic: application
+    prompt: "In the synthetic seismogram, the spectrum shows peaks at 0.2, 0.5 and 1.0 Hz. They are interpreted as"
+    options:
+      - text: "surface, S- and P-waves respectively"
+        correct: true
+        feedback: "Correct."
+      - text: "three different earthquakes"
+        feedback: "One record, three wave types."
+      - text: "noise"
+        feedback: "The noise is spread over all frequencies."
+      - text: "harmonics of one fundamental"
+        feedback: "0.5 is not a multiple of 0.2."
+    explanation: "The FFT reveals components hidden in the time-domain signal."

@@ -1,0 +1,112 @@
+# Question bank – Lecture 18: Fourier approximation
+id: lecture18
+title: "Lecture 18 – Introduction to Fourier Approximation"
+lecture: 18
+description: "Sinusoids, least-squares sinusoid fit, Fourier series (real and complex), line spectra."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: freq
+    topic: sinusoids
+    prompt: "A sinusoid has the angular frequency $\\omega_0 = 4\\pi$ rad/s. Its period is"
+    options:
+      - text: "0.5 s"
+        correct: true
+        feedback: "Correct: $T = 2\\pi/\\omega_0$."
+      - text: "2 s"
+        feedback: "That is the frequency in Hz."
+      - text: "4π s"
+        feedback: "No."
+      - text: "12.57 s"
+        feedback: "No."
+    explanation: "$f = \\omega_0/2\\pi = 2$ Hz, $T = 1/f = 0.5$ s."
+
+  - id: linear-form
+    topic: sinusoids
+    prompt: "Why is $f(t) = A_0 + A_1\\cos\\omega_0t + B_1\\sin\\omega_0t$ preferred to $A_0 + C_1\\cos(\\omega_0t + \\theta)$ for fitting?"
+    options:
+      - text: "It is linear in the unknown coefficients, so linear least squares applies."
+        correct: true
+        feedback: "Correct."
+      - text: "It has fewer parameters."
+        feedback: "Both have four (with ω₀)."
+      - text: "It is exact for any data."
+        feedback: "No."
+      - text: "It avoids the frequency."
+        feedback: "ω₀ is still needed."
+    explanation: "The phase inside the cosine makes the other form nonlinear in θ."
+
+  - id: a0
+    topic: least squares
+    prompt: "For equispaced data over a whole period, the least-squares $A_0$ of a sinusoid equals"
+    options:
+      - text: "the mean of the data"
+        correct: true
+        feedback: "Correct: $A_0 = \\sum y/N$."
+      - text: "the maximum of the data"
+        feedback: "No."
+      - text: "$\\frac2N\\sum y\\cos\\omega_0t$"
+        feedback: "That is $A_1$."
+      - text: "zero"
+        feedback: "Only for zero-mean data."
+    explanation: "The trig sums over a whole period vanish, so the normal equations decouple."
+
+  - id: even
+    topic: Fourier series
+    prompt: "The Fourier series of an **even** periodic function contains"
+    options:
+      - text: "only cosine terms (and the constant)"
+        correct: true
+        feedback: "Correct."
+      - text: "only sine terms"
+        feedback: "That is the case for odd functions."
+      - text: "no constant term"
+        feedback: "Not necessarily."
+      - text: "both, with equal amplitudes"
+        feedback: "No."
+    explanation: "$b_k = \\frac2T\\int f\\sin(k\\omega_0t)dt = 0$ for even $f$."
+
+  - id: square
+    topic: Fourier series
+    prompt: "The first coefficient $a_1$ of the ±1 square wave (even, $T = 1$) is"
+    options:
+      - text: "$4/\\pi \\approx 1.273$"
+        correct: true
+        feedback: "Correct."
+      - text: "1"
+        feedback: "The fundamental overshoots the wave's amplitude."
+      - text: "$2/\\pi$"
+        feedback: "That is the complex coefficient $\\tilde c_1$."
+      - text: "0"
+        feedback: "No."
+    explanation: "$a_k = \\frac{4}{k\\pi}(\\pm1)$ for odd k, 0 for even k."
+
+  - id: gibbs
+    topic: Fourier series
+    prompt: "Near the jumps of a square wave, adding more Fourier terms"
+    options:
+      - text: "narrows the overshoot, but does not remove it (Gibbs phenomenon)"
+        correct: true
+        feedback: "Correct."
+      - text: "removes all oscillations"
+        feedback: "The ~9 % overshoot remains."
+      - text: "makes the series diverge"
+        feedback: "No."
+      - text: "has no effect"
+        feedback: "Accuracy improves away from the jumps."
+    explanation: "Continuous functions approximating a discontinuity always overshoot."
+
+  - id: complex
+    topic: Fourier series
+    prompt: "For a real function, the complex coefficient $\\tilde c_k$ relates to $a_k$, $b_k$ by"
+    options:
+      - text: "$a_k = 2\\,\\mathrm{Re}\\,\\tilde c_k$, $b_k = -2\\,\\mathrm{Im}\\,\\tilde c_k$"
+        correct: true
+        feedback: "Correct."
+      - text: "$a_k = \\mathrm{Re}\\,\\tilde c_k$, $b_k = \\mathrm{Im}\\,\\tilde c_k$"
+        feedback: "Factors 2 and the sign are missing."
+      - text: "$a_k = |\\tilde c_k|$"
+        feedback: "That mixes a and b."
+      - text: "they are unrelated"
+        feedback: "Euler's formula relates them."
+    explanation: "From $e^{ix} = \\cos x + i\\sin x$."

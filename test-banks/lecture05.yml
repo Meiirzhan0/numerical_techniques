@@ -1,0 +1,104 @@
+# Question bank – Lecture 5: Modified bisection, false position
+id: lecture05
+title: "Lecture 5 – Root Finding: Modified Bisection, False Position"
+lecture: 5
+description: "Function evaluations per iteration, the false-position formula, one-sidedness, modified false position."
+questions_per_attempt: 7
+pass_mark: 0.7
+questions:
+  - id: calls-bisection
+    topic: function evaluations
+    prompt: "How many evaluations of $f$ per iteration does the **modified** bisection method (storing $f(x_l)$) need?"
+    options:
+      - text: "1"
+        correct: true
+        feedback: "Correct – only $f(x_r)$ is new."
+      - text: "2"
+        feedback: "That is the plain implementation, which recomputes $f(x_l)$."
+      - text: "3"
+        feedback: "$f(x_u)$ is never needed in bisection."
+      - text: "0"
+        feedback: "The sign of $f(x_r)$ must be known."
+    explanation: "Storing $f_l$ in the state halves the cost when $f$ is expensive."
+
+  - id: fp-formula
+    topic: false position
+    prompt: "The false-position estimate is"
+    options:
+      - text: "$x_r = x_u - \\dfrac{f(x_u)(x_l - x_u)}{f(x_l) - f(x_u)}$"
+        correct: true
+        feedback: "Correct – Eq. (5.7)."
+      - text: "$x_r = \\dfrac{x_l + x_u}{2}$"
+        feedback: "That is bisection."
+      - text: "$x_r = x_u - \\dfrac{f(x_u)}{f'(x_u)}$"
+        feedback: "That is Newton–Raphson."
+      - text: "$x_r = x_u - \\dfrac{f(x_l)(x_l - x_u)}{f(x_l) - f(x_u)}$"
+        feedback: "Starting from $x_u$, the numerator contains $f(x_u)$."
+    explanation: "The intersection of the chord through $(x_l, f(x_l))$ and $(x_u, f(x_u))$ with the $x$-axis."
+
+  - generator: false_position_estimate
+    id: gen-fp
+    topic: false position
+    variants: 8
+    seed: 51
+
+  - id: fp-example
+    topic: false position
+    prompt: "First false-position estimate for $f(x) = x - 0.1\\sin x - 0.5$ on $[0.5, 0.6]$:"
+    verify: "round(R.false_position_step(lambda x: x - 0.1*math.sin(x) - 0.5, (0.5 - 0.1*math.sin(0.5) - 0.5, 0.5, 0.5, 0.6, 0.6 - 0.1*math.sin(0.6) - 0.5))[2], 6)"
+    options:
+      - text: "0.552409"
+        correct: true
+        feedback: "Correct – already within 0.013 % of the root."
+      - text: "0.55"
+        feedback: "That is the bisection estimate."
+      - text: "0.552480"
+        feedback: "That is the true root."
+      - text: "0.547591"
+        feedback: "Check Eq. (5.7)."
+    explanation: "$f(0.5) = -0.047943$, $f(0.6) = 0.043536$; $x_r = 0.6 - 0.043536(-0.1)/(-0.091478) = 0.552409$."
+
+  - id: one-sided
+    topic: false position
+    prompt: "Why does false position converge slowly for $f(x) = x^{10} - 1$ on $[0, 1.3]$?"
+    options:
+      - text: "One bound stays fixed (one-sidedness) because of the strong curvature."
+        correct: true
+        feedback: "Correct – $x_u = 1.3$ never moves."
+      - text: "The function does not change sign on the interval."
+        feedback: "It does: $f(0) = -1$, $f(1.3) = 12.8$."
+      - text: "Rounding errors dominate."
+        feedback: "The problem is the geometry of the chord."
+      - text: "False position always converges more slowly than bisection."
+        feedback: "Usually it is faster."
+    explanation: "Although $|f(x_l)| \\ll |f(x_u)|$, the root is closer to $x_u$ – the premise of the method is violated."
+
+  - id: modified-fp
+    topic: modified false position
+    prompt: "What does the **modified** false-position method do when a bound is stuck for two iterations?"
+    options:
+      - text: "It halves the function value stored for the stagnant bound."
+        correct: true
+        feedback: "Correct."
+      - text: "It switches to Newton–Raphson."
+        feedback: "No derivative is used."
+      - text: "It halves the interval like bisection."
+        feedback: "Only the stored function value is changed."
+      - text: "It restarts from the initial bracket."
+        feedback: "Progress is kept."
+    explanation: "Halving $f$ at the stuck bound tilts the chord towards the root."
+
+  - id: max-via-derivative
+    topic: application
+    prompt: "To find the **maximum** of $f(x) = -2x^6 - 1.5x^4 + 10x + 2$ with a bracketing method, you apply it to"
+    options:
+      - text: "$f'(x) = -12x^5 - 6x^3 + 10$"
+        correct: true
+        feedback: "Correct – at a maximum $f'(x) = 0$."
+      - text: "$f(x)$ itself"
+        feedback: "That would give a root of $f$, not the maximum."
+      - text: "$f''(x)$"
+        feedback: "$f'' = 0$ marks inflection points."
+      - text: "$1/f(x)$"
+        feedback: "This has no root at the maximum."
+    explanation: "Root of $f'(x)$ on $[0, 1]$: $x \\approx 0.8714$; bisection needs 5, false position 3 iterations for $|\\varepsilon_a| < 5\\%$."

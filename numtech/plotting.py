@@ -675,10 +675,189 @@ __lectures__ = {
     **{n: [12] for n in ("evaluate_grid", "plot_surface", "plot_surface_path", "plot_contour_path",
                          "plot_population", "plot_convergence", "plot_gradient_view",
                          "plot_line_search", "plot_univariate_idea")},
-    **{n: [14] for n in ("plot_interpolants", "plot_lagrange_terms", "plot_unique_polynomials",
+    **{n: [16] for n in ("plot_interpolants", "plot_lagrange_terms", "plot_unique_polynomials",
                          "plot_linear_interp_geometry", "plot_divided_difference_diagram")},
     "plot_modeling_process": [1], "plot_parachutist_forces": [1],
     "plot_finite_difference_slope": [1], "plot_euler_vs_exact": [1, 2],
     "plot_speedometer": [2], "plot_accuracy_precision": [2], "plot_taylor_approximations": [3],
     "plot_total_error": [3], "plot_bracket": [4], "plot_error_history": [2, 4],
 }
+
+
+# ---------------------------------------------------------------------------
+# Lectures 5–7: open methods
+# ---------------------------------------------------------------------------
+
+def plot_false_position_line(f, xl, xu, ax=None, root=None):
+    """Bracket with the straight line joining (x_l, f(x_l)) and (x_u, f(x_u)) (Lecture 5)."""
+    fig, ax = plot_bracket(f, xl, xu, ax=ax, root=root)
+    fl, fu = f(xl), f(xu)
+    xr = xu - fu * (xl - xu) / (fl - fu)
+    ax.plot([xl, xu], [fl, fu], color=COLORS["primary"], lw=2, ls="--", label="false-position line")
+    ax.plot([xr], [0], "s", color="k", ms=7, label=f"$x_r$ = {xr:.6g}")
+    ax.legend(loc="upper left")
+    return fig, ax
+
+
+def plot_cobweb(g, history, xlim, ax=None, root=None):
+    """Fixed-point iteration as a cobweb between y = x and y = g(x) (Lecture 6)."""
+    fig, ax = _ax2d(ax, figsize=(5.6, 4.6))
+    xx = np.linspace(*xlim, 300)
+    ax.plot(xx, xx, color=COLORS["grey"], lw=1.5, label="$y_1 = x$")
+    ax.plot(xx, [g(t) for t in xx], color=COLORS["primary"], lw=2.2, label="$y_2 = g(x)$")
+    pts = [(history[0], 0.0)]
+    for a, b in zip(history[:-1], history[1:]):
+        pts += [(a, b), (b, b)]
+    px, py = zip(*pts)
+    ax.plot(px, py, color=COLORS["accent"], lw=1.3)
+    ax.plot(history, [0] * len(history), "o", color=COLORS["accent"], ms=5)
+    if root is not None:
+        ax.plot([root], [root], "o", color=COLORS["green"], ms=9, label="root")
+    ax.set_xlim(*xlim)
+    ax.set_xlabel("$x$")
+    ax.legend(loc="best")
+    return fig, ax
+
+
+def plot_newton_steps(f, df, history, xlim, ax=None, root=None, ylim=None):
+    """Newton–Raphson tangents: from (x_i, f(x_i)) along the tangent to the axis (Lecture 6)."""
+    fig, ax = _ax2d(ax, figsize=(6.4, 4.0))
+    xx = np.linspace(*xlim, 400)
+    ax.plot(xx, [f(t) for t in xx], color=COLORS["true"], lw=2.2, label="$f(x)$")
+    ax.axhline(0, color="k", lw=0.8)
+    for a, b in zip(history[:-1], history[1:]):
+        if not (np.isfinite(a) and np.isfinite(b)):
+            break
+        ax.plot([a, a], [0, f(a)], color=COLORS["grey"], ls=":", lw=1)
+        ax.annotate("", xy=(b, 0), xytext=(a, f(a)),
+                    arrowprops=dict(arrowstyle="->", color=COLORS["accent"], lw=1.6))
+    finite = [h for h in history if np.isfinite(h) and xlim[0] <= h <= xlim[1]]
+    ax.plot(finite, [0] * len(finite), "o", color=COLORS["accent"], ms=5, label="$x_i$")
+    if root is not None:
+        ax.plot([root], [0], "o", color=COLORS["primary"], ms=9, label="root")
+    ax.set_xlim(*xlim)
+    if ylim:
+        ax.set_ylim(*ylim)
+    ax.set_xlabel("$x$")
+    ax.legend(loc="best")
+    return fig, ax
+
+
+def plot_iterates(series: Mapping[str, Sequence[float]], true_value=None, ax=None,
+                  ylabel="$x_r$", xlabel="Iteration"):
+    """Estimates vs iteration number for several methods (Lectures 6–7, 11)."""
+    fig, ax = _ax2d(ax, figsize=(6.4, 3.8))
+    markers = "osD^v<>"
+    for k, (name, vals) in enumerate(series.items()):
+        ax.plot(range(len(vals)), vals, marker=markers[k % len(markers)], label=name)
+    if true_value is not None:
+        ax.axhline(true_value, color="k", lw=1, ls="--", label="true value")
+    ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.legend(loc="best")
+    return fig, ax
+
+
+__all__ += ["plot_false_position_line", "plot_cobweb", "plot_newton_steps", "plot_iterates"]
+__lectures__.update({"plot_false_position_line": [5], "plot_cobweb": [6],
+                     "plot_newton_steps": [6, 7], "plot_iterates": [6, 7, 11],
+                     "plot_bracket": [4, 5]})
+
+
+# ---------------------------------------------------------------------------
+# Lectures 8–10: linear systems
+# ---------------------------------------------------------------------------
+
+def plot_mass_spring_chain(masses=(2, 3, 2.5), ax=None):
+    """Original sketch: masses hanging from a ceiling by identical springs (Lectures 8–10)."""
+    fig, ax = _ax2d(ax, figsize=(2.8, 5.2))
+    ax.axis("off")
+    ax.grid(False)
+    ax.fill_between([-1, 1], 10, 10.4, color=COLORS["grey"], hatch="///", alpha=0.4)
+    y = 10.0
+    for k, m in enumerate(masses, start=1):
+        zz = np.linspace(y, y - 1.6, 15)
+        xs = np.where(np.arange(15) % 2 == 0, -0.25, 0.25)
+        xs[0] = xs[-1] = 0
+        ax.plot(xs, zz, color="k", lw=1.4)
+        ax.text(0.45, y - 0.8, f"$k$", fontsize=12)
+        y -= 1.6
+        ax.add_patch(plt.Rectangle((-0.6, y - 1.0), 1.2, 1.0, fc=COLORS["primary"], ec="k"))
+        ax.text(0, y - 0.5, f"$m_{k}$", color="white", ha="center", va="center", fontsize=13)
+        ax.annotate("", xy=(1.25, y - 0.5), xytext=(1.25, y + 0.3),
+                    arrowprops=dict(arrowstyle="->", color=COLORS["accent"]))
+        ax.text(1.35, y - 0.1, f"$x_{k}$", color=COLORS["accent"], fontsize=12)
+        y -= 1.0
+    ax.set_xlim(-1.2, 2.0)
+    ax.set_ylim(y - 0.3, 10.6)
+    return fig, ax
+
+
+def plot_component_history(history, names=None, ax=None, title=None):
+    """Each component of an iterative solution vs iteration number (Lecture 8)."""
+    fig, ax = _ax2d(ax, figsize=(6.0, 3.6))
+    h = np.asarray(history)
+    names = names or [f"$x_{i + 1}$" for i in range(h.shape[1])]
+    for j in range(h.shape[1]):
+        ax.plot(range(h.shape[0]), h[:, j], ".-", label=names[j])
+    ax.set_xlabel("Iteration")
+    ax.legend()
+    if title:
+        ax.set_title(title)
+    return fig, ax
+
+
+__all__ += ["plot_mass_spring_chain", "plot_component_history"]
+__lectures__.update({"plot_mass_spring_chain": [8, 9, 10], "plot_component_history": [8]})
+
+
+# ---------------------------------------------------------------------------
+# Lectures 11 and 13: one-dimensional and constrained optimization
+# ---------------------------------------------------------------------------
+
+def plot_golden_state(f, state, xlim, ax=None, true_x=None):
+    """Golden-section state: x_l, x_2, x_1, x_u with the distances d (Lecture 11)."""
+    fig, ax = _ax2d(ax, figsize=(9.0, 3.0))
+    xl, fl, x2, f2, x1, f1, xu, fu, d = state
+    xx = np.linspace(*xlim, 400)
+    yy = np.array([f(t) for t in xx])
+    ax.plot(xx, yy, color=COLORS["true"], lw=2)
+    top, bot = yy.max() + 0.6, yy.min() - 0.3
+    for x, lab in [(xl, "$x_l$"), (x2, "$x_2$"), (x1, "$x_1$"), (xu, "$x_u$")]:
+        ax.plot([x, x], [bot, f(x)], ls="--", color=COLORS["grey"], lw=1)
+        ax.text(x, bot - 0.35, lab, ha="center", va="top", fontsize=12)
+    ax.plot([x2, x1], [f2, f1], "o", color="k", ms=6)
+    ax.annotate("", xy=(x1, top), xytext=(xl, top), arrowprops=dict(arrowstyle="<->", color=COLORS["green"]))
+    ax.text((xl + x1) / 2, top + 0.1, "$d$", color=COLORS["green"], ha="center")
+    ax.annotate("", xy=(x2, bot + 0.2), xytext=(xu, bot + 0.2),
+                arrowprops=dict(arrowstyle="<->", color=COLORS["green"]))
+    ax.text((x2 + xu) / 2, bot + 0.3, "$d$", color=COLORS["green"], ha="center")
+    best = (x2, f2) if f2 > f1 else (x1, f1)
+    ax.plot(*best, "o", color=COLORS["accent"], ms=10, label=f"best: f({best[0]:.5f}) = {best[1]:.5f}")
+    if true_x is not None:
+        ax.plot([true_x], [f(true_x)], "*", color=COLORS["primary"], ms=12, label="true maximum")
+    ax.set_xlim(*xlim)
+    ax.set_ylim(bot - 1.0, top + 0.5)
+    ax.legend(loc="lower left", fontsize=9)
+    return fig, ax
+
+
+def plot_chain_polygon(angles, ax=None, title=None, lim=5):
+    """A chain of unit segments (Lecture 13): filled polygon, closing segment dashed."""
+    from .optimization import chain_points, polygon_area
+    fig, ax = _ax2d(ax, figsize=(4.0, 4.0))
+    p = chain_points(angles)
+    ax.fill(p[:, 0], p[:, 1], color=COLORS["green"], alpha=0.35)
+    ax.plot(p[:, 0], p[:, 1], "o-", color=COLORS["primary"], ms=3)
+    ax.plot([p[-1, 0], 0], [p[-1, 1], 0], "--", color=COLORS["accent"], lw=2)
+    c = p.mean(axis=0)
+    ax.set_xlim(c[0] - lim, c[0] + lim)
+    ax.set_ylim(c[1] - lim, c[1] + lim)
+    ax.set_aspect("equal")
+    ax.set_title(title or f"area = {polygon_area(p):.4f}, $l_n$ = {np.hypot(*p[-1]):.3f}", fontsize=10)
+    return fig, ax
+
+
+__all__ += ["plot_golden_state", "plot_chain_polygon"]
+__lectures__.update({"plot_golden_state": [11], "plot_chain_polygon": [13]})
