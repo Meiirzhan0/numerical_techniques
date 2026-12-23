@@ -1,10 +1,17 @@
 {
   "@jupyterlab/notebook-extension:tracker": {
-    "codeCellConfig": { "lineNumbers": true },
-    "markdownCellConfig": { "lineNumbers": false }
+    "codeCellConfig": {
+      "lineNumbers": true
+    },
+    "markdownCellConfig": {
+      "lineNumbers": false
+    }
   },
-  "@jupyter-widgets/jupyterlab-manager:plugin": { "saveState": true },
+  "@jupyter-widgets/jupyterlab-manager:plugin": {
+    "saveState": true
+  },
   "jupyterlab-rise:plugin": {
-    "autolaunch": false
+    "autolaunch": false,
+    "slideNumber": true
   }
 }
