@@ -1047,6 +1047,20 @@ namespace Rise {
     // numtech addition: left/right go through every slide, sub-slides included
     options.navigationMode = (complete_config as any).navigationMode ?? 'linear';
 
+    // numtech addition: slide numbers "n / N" counted from the slide after the title
+    // slide (every sub-slide counts, as with the linear arrows); hidden on the title slide
+    if (options.slideNumber) {
+      options.slideNumber = (slide: HTMLElement) => {
+        const past = (RevealLib as any).getSlidePastCount(slide);
+        const box = document.querySelector('.reveal .slide-number') as HTMLElement | null;
+        if (box) {
+          box.style.visibility = past === 0 ? 'hidden' : 'visible';
+        }
+        return [past, '/', (RevealLib as any).getTotalSlides() - 1];
+      };
+      options.showSlideNumber = 'all';
+    }
+
     ////////// set up the leap motion integration if configured
     // TODO leap plugin does not exist
     // const enable_leap_motion = complete_config.enable_leap_motion;
