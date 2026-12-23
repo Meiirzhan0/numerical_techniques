@@ -1044,6 +1044,9 @@ namespace Rise {
       options[setting] = complete_config[setting];
     }
 
+    // numtech addition: left/right go through every slide, sub-slides included
+    options.navigationMode = (complete_config as any).navigationMode ?? 'linear';
+
     ////////// set up the leap motion integration if configured
     // TODO leap plugin does not exist
     // const enable_leap_motion = complete_config.enable_leap_motion;
