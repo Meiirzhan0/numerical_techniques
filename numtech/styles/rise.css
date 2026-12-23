@@ -7,3 +7,11 @@
 .reveal .nt-title { margin-top: 1em; }
 .reveal .controls .navigate-up,
 .reveal .controls .navigate-down { display: none !important; }   /* only ‹ › arrows */
+/* slide number: bottom-left, in the course colours (!important beats the RISE theme) */
+.reveal .slide-number {
+  left: 14px !important; right: auto !important; bottom: 12px !important; width: auto !important;
+  background: var(--nt-primary) !important; color: white !important;
+  font-family: var(--nt-font) !important; font-size: 15px !important;
+  padding: 4px 10px !important; border-radius: 6px; text-align: center;
+}
+.reveal .slide-number a, .reveal .slide-number span { color: white !important; }
