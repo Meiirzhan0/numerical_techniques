@@ -1,0 +1,4 @@
+/* Lecture 12 (Multidimensional unconstrained optimization) – overrides.
+   Only what differs from styles/course.css goes here. */
+:root { --nt-accent: #c0392b; }
+.jp-RenderedMarkdown h3::before { content: "▲ "; color: var(--nt-green); font-size: .8em; }

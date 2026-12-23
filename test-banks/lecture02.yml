@@ -1,189 +1,171 @@
-# Question bank – Lecture 2: Polynomial interpolation (Newton and Lagrange)
-# (format: see lecture01.yml)
+# Question bank – Lecture 2: Programming styles in Python, basic error definitions
+# (format: see README.md in this folder)
 id: lecture02
-title: "Lecture 2 – Polynomial Interpolation: Newton and Lagrange"
+title: "Lecture 2 – Programming Styles in Python, Basic Error Definitions"
 lecture: 2
-description: "Linear/quadratic interpolation, divided differences, Newton and Lagrange polynomials, error estimates."
+description: "Procedural, functional and vectorized code; significant figures; accuracy and precision; true and approximate errors; stopping criterion."
 questions_per_attempt: 10
 pass_mark: 0.7
 questions:
-  - id: uniqueness
-    topic: polynomial interpolation
-    prompt: "Through $n + 1$ data points with distinct $x$ values there is"
+  - id: fastest-style
+    topic: programming styles
+    prompt: "Which version of a matrix product is by far the fastest in Python?"
     options:
-      - text: "exactly one polynomial of order at most $n$."
+      - text: "`A @ B` with NumPy arrays"
         correct: true
-        feedback: "Correct – the interpolating polynomial is unique."
-      - text: "exactly one polynomial of order $n + 1$."
-        feedback: "Order $n+1$ has $n+2$ coefficients: infinitely many such polynomials pass through the points."
-      - text: "infinitely many polynomials of order $n$."
-        feedback: "The $n+1$ conditions determine the $n+1$ coefficients uniquely."
-      - text: "no polynomial unless the points are equally spaced."
-        feedback: "Spacing does not matter, only distinct $x$ values."
-    explanation: "The $n+1$ interpolation conditions form a linear system for $a_0,\\dots,a_n$ whose (Vandermonde) matrix is non-singular for distinct nodes."
+        feedback: "Correct – the loops run in optimized compiled code."
+      - text: "Three nested `for` loops over lists"
+        feedback: "Interpreted loops are the slowest option."
+      - text: "A list comprehension with `zip` and `sum`"
+        feedback: "Shorter, but still interpreted Python loops."
+      - text: "All three take about the same time."
+        feedback: "The NumPy version is typically 100× faster or more."
+    explanation: "In Python, speed comes from vectorized (NumPy) operations; the functional style mainly buys compactness."
 
-  - id: interp-vs-regression
-    topic: polynomial interpolation
-    prompt: "What distinguishes **interpolation** from regression?"
+  - id: euler-vectorize
+    topic: programming styles
+    prompt: "Why can Euler's method for the parachutist **not** be written as one vectorized NumPy expression over all time steps?"
     options:
-      - text: "The interpolating function passes exactly through every data point."
+      - text: "Each step needs the result of the previous step."
         correct: true
-        feedback: "Correct."
-      - text: "Interpolation always uses straight lines."
-        feedback: "Any order can be used."
-      - text: "Interpolation minimizes the sum of squared residuals."
-        feedback: "That is least-squares regression."
-      - text: "Interpolation can only be used for equally spaced data."
-        feedback: "Newton and Lagrange polynomials work with arbitrary spacing."
-    explanation: "Interpolation is appropriate for precise data; for noisy data regression is preferred."
+        feedback: "Correct – the recursion is inherently sequential."
+      - text: "NumPy cannot square arrays."
+        feedback: "It can (`v**2`)."
+      - text: "Vectorized code is always less accurate."
+        feedback: "Vectorization does not change the arithmetic."
+      - text: "The time step is not constant."
+        feedback: "It is constant here."
+    explanation: "$v_{i+1}$ depends on $v_i$; compiled ODE solvers such as `scipy.integrate.solve_ivp` are the fast alternative."
 
-  - generator: linear_interpolation_value
-    id: gen-linear
-    topic: linear interpolation
-    variants: 8
-    seed: 2
-
-  - id: ln2-error
-    topic: linear interpolation
-    prompt: "Estimating $\\ln 2$ by linear interpolation between $\\ln 1 = 0$ and $\\ln 4 = 1.386294$ gives"
-    verify: "round(I.linear_interp((1, 0), (4, math.log(4)), 2), 4)"
+  - id: nest-list
+    topic: functional programming
+    prompt: "What does `F.nest_list(lambda k: 2*k, 1, 3)` return?"
     options:
-      - text: "0.4621"
+      - text: "[1, 2, 4, 8]"
         correct: true
-        feedback: "Correct – the true relative error is 33.3 %."
-      - text: "0.3584"
-        feedback: "That is the estimate from the wider interval [1, 6]."
-      - text: "0.6931"
-        feedback: "That is the true value."
-      - text: "0.5658"
-        feedback: "That is the quadratic estimate that also uses the point $x = 6$."
-    explanation: "$f_1(2) = 0 + \\frac{1.386294 - 0}{4 - 1}(2 - 1) = 0.462098$; the straight line lies below the concave curve."
+        feedback: "Correct – the start value and three applications."
+      - text: "[2, 4, 8]"
+        feedback: "`nest_list` starts with the initial value."
+      - text: "8"
+        feedback: "That is `F.nest(...)` – only the final result."
+      - text: "[1, 2, 3]"
+        feedback: "The function doubles its argument."
+    explanation: "`nest_list(f, x, n)` = `[x, f(x), f(f(x)), …]` with $n$ applications (Mathematica's `NestList`)."
 
-  - generator: second_divided_difference
-    id: gen-fdd2
-    topic: divided differences
-    variants: 8
-    seed: 4
-
-  - id: newton-add-point
-    topic: Newton polynomial
-    prompt: "A new data point is added to a Newton interpolating polynomial of order $n$. What has to be recomputed?"
+  - id: product-count
+    topic: functional programming
+    prompt: "How many strings does `[''.join(w) for w in itertools.product(['re', 'un'], ['cover', 'draw', 'wind'], ['ing', 's'])]` produce?"
     options:
-      - text: "Only one new coefficient $b_{n+1}$; the existing terms stay unchanged."
+      - text: "12"
         correct: true
-        feedback: "Correct – this is a practical advantage of the Newton form."
-      - text: "All coefficients from scratch."
-        feedback: "Not for the Newton form (it is the case for the expanded form)."
-      - text: "Only $b_0$."
-        feedback: "$b_0 = f(x_0)$ does not change."
-      - text: "Nothing – the polynomial already passes through the new point."
-        feedback: "Only by accident."
-    explanation: "$f_{n+1}(x) = f_n(x) + b_{n+1}(x-x_0)\\cdots(x-x_n)$ with $b_{n+1} = f[x_{n+1},\\dots,x_0]$ – this extra term is also the error estimate of $f_n$."
+        feedback: "Correct: 2 × 3 × 2."
+      - text: "7"
+        feedback: "That is the sum of the list lengths; `product` multiplies."
+      - text: "6"
+        feedback: "Count all three lists: 2 × 3 × 2."
+      - text: "3"
+        feedback: "`product` combines every element of every list."
+    explanation: "`itertools.product` (Mathematica's `Outer`) forms all combinations."
 
-  - id: error-estimate-formula
-    topic: error analysis
-    prompt: "With an additional point $x_{n+1}$, the error of the $n$th-order interpolating polynomial is estimated as"
+  - id: sig-figs-zeros
+    topic: significant figures
+    prompt: "How many significant figures does 0.0001845 have?"
     options:
-      - text: "$R_n \\approx f[x_{n+1}, x_n, \\dots, x_0]\\,(x-x_0)(x-x_1)\\cdots(x-x_n)$"
+      - text: "4"
         correct: true
-        feedback: "Correct."
-      - text: "$R_n \\approx f[x_{n+1}, x_n, \\dots, x_0]\\,(x-x_0)(x-x_1)\\cdots(x-x_{n+1})$"
-        feedback: "The product stops at $(x - x_n)$."
-      - text: "$R_n \\approx f(x_{n+1}) - f_n(x_{n+1})$"
-        feedback: "That is the error at the extra node, not at $x$."
-      - text: "$R_n = 0$ because the polynomial passes through all points"
-        feedback: "It passes through the nodes; between them there is an error."
-    explanation: "The divided difference $f[x_{n+1},\\dots,x_0]$ approximates $f^{(n+1)}(\\xi)/(n+1)!$ in the exact remainder formula."
+        feedback: "Correct – leading zeros only locate the decimal point."
+      - text: "7"
+        feedback: "Leading zeros are not significant."
+      - text: "3"
+        feedback: "Count 1, 8, 4, 5."
+      - text: "8"
+        feedback: "Leading zeros are not significant."
+    explanation: "0.00001845, 0.0001845 and 0.001845 all have the four significant figures 1, 8, 4, 5."
 
-  - generator: newton_error_estimate
-    id: gen-error
-    topic: error analysis
-    variants: 6
-    seed: 8
-
-  - id: same-magnitude
-    topic: error analysis
-    prompt: >
-      For the quadratic estimate of $\ln 2$ the error estimate is $R_2 \approx 0.063$ while the true
-      error is $0.127$. How should this be interpreted?
+  - id: sci-notation
+    topic: significant figures
+    prompt: "Which notation states that 45 300 is known to **four** significant figures?"
     options:
-      - text: "The estimate is useful: it has the same order of magnitude as the true error."
-        correct: true
-        feedback: "Correct – the ratio is about 2."
-      - text: "The estimate is useless because it differs from the true error by 50 %."
-        feedback: "Error estimates are judged by order of magnitude."
-      - text: "The quadratic interpolation must contain a programming error."
-        feedback: "Both numbers are correct; $R_2$ is only an estimate."
-      - text: "The true error must be wrong because it is larger than the estimate."
-        feedback: "An estimate can be smaller or larger than the true error."
-    explanation: "Two numbers are usually considered of the same order of magnitude when their ratio is within a factor of about 10."
-
-  - id: lagrange-kronecker
-    topic: Lagrange polynomial
-    prompt: "The Lagrange basis polynomial $L_i(x)$ evaluated at the node $x_j$ equals"
-    options:
-      - text: "1 if $j = i$ and 0 otherwise."
+      - text: "$4.530\\times10^4$"
         correct: true
         feedback: "Correct."
-      - text: "$f(x_j)$"
-        feedback: "That is $L_j(x_j) f(x_j)$, a term of the sum."
-      - text: "$1/(n+1)$ for every $j$."
-        feedback: "The basis polynomials sum to 1, but each one is 1 or 0 at the nodes."
-      - text: "0 for every $j$."
-        feedback: "Then the sum could not reproduce the data."
-    explanation: "$L_i(x) = \\prod_{j\\ne i}\\frac{x-x_j}{x_i-x_j}$ vanishes at every other node and equals 1 at $x_i$; hence $\\sum L_i(x) f(x_i)$ interpolates."
+      - text: "$4.53\\times10^4$"
+        feedback: "That has three significant figures."
+      - text: "$4.5300\\times10^4$"
+        feedback: "That has five significant figures."
+      - text: "45 300"
+        feedback: "At face value the trailing zeros are ambiguous."
+    explanation: "Scientific notation removes the ambiguity of trailing zeros."
 
-  - id: basis-figure
-    topic: interpretation of graphs
-    image: img/l2_basis.png
-    prompt: "The figure shows one Lagrange basis polynomial for the nodes $x = 0, 1, 2, 3$ (marked). Which one?"
+  - id: accuracy-precision
+    topic: accuracy and precision
+    prompt: "Shots are tightly clustered, but far from the centre of the target. They are"
     options:
-      - text: "$L_2(x)$"
+      - text: "precise but inaccurate"
         correct: true
-        feedback: "Correct – it equals 1 at $x_2 = 2$ and 0 at the other nodes."
-      - text: "$L_0(x)$"
-        feedback: "$L_0$ equals 1 at $x = 0$."
-      - text: "$L_1(x)$"
-        feedback: "$L_1$ equals 1 at $x = 1$."
-      - text: "$L_3(x)$"
-        feedback: "$L_3$ equals 1 at $x = 3$."
-    explanation: "Read the value of the curve at the nodes: 1 at exactly one node identifies the index."
+        feedback: "Correct."
+      - text: "accurate but imprecise"
+        feedback: "Accuracy = closeness to the true value (the centre)."
+      - text: "accurate and precise"
+        feedback: "They are far from the centre."
+      - text: "inaccurate and imprecise"
+        feedback: "The tight cluster means high precision."
+    explanation: "Accuracy: agreement with the true value. Precision: agreement of the values with each other."
 
-  - generator: lagrange_quadratic_value
-    id: gen-lagrange
-    topic: Lagrange polynomial
+  - id: true-rel-error
+    topic: error definitions
+    prompt: "A bridge is measured as 9999 cm and a rivet as 9 cm; the true values are 10 000 cm and 10 cm. What are the true percent relative errors?"
+    options:
+      - text: "0.01 % (bridge) and 10 % (rivet)"
+        correct: true
+        feedback: "Correct – the same 1 cm error matters far more for the rivet."
+      - text: "1 % and 1 %"
+        feedback: "The true errors are both 1 cm; divide by the true values."
+      - text: "10 % and 0.01 %"
+        feedback: "Swapped."
+      - text: "1 cm and 1 cm"
+        feedback: "These are the true errors $E_t$, not the relative errors."
+    explanation: "$\\varepsilon_t = E_t/\\text{true value}\\cdot100\\%$: $1/10000 = 0.01\\%$ and $1/10 = 10\\%$ (Chapra, Example 3.1)."
+
+  - generator: approx_error_value
+    id: gen-ea
+    topic: error definitions
     variants: 8
-    seed: 6
+    seed: 21
 
-  - id: newton-vs-lagrange
-    topic: Newton vs Lagrange
-    prompt: "Newton's and Lagrange's interpolating polynomials through the same $n+1$ points"
-    options:
-      - text: "are the same polynomial written in different forms."
-        correct: true
-        feedback: "Correct – uniqueness; in the lecture `simplify(newton - lagrange)` gives 0."
-      - text: "agree only at the data points."
-        feedback: "They agree everywhere."
-      - text: "differ: Lagrange is always more accurate."
-        feedback: "They are identical, so the accuracy is identical."
-      - text: "differ: Newton requires equally spaced data."
-        feedback: "Neither requires equal spacing."
-    explanation: "Differences are only computational: Newton's form is convenient for adding points and estimating errors; Lagrange's is simple to program for a fixed set of points."
+  - generator: stopping_criterion_value
+    id: gen-es
+    topic: stopping criterion
+    variants: 5
+    seed: 22
 
-  - id: runge
-    topic: convergence
-    image: img/l2_runge.png
-    prompt: >
-      The figure shows $f(x) = 1/(1+16x^2)$ and its interpolating polynomial through 13 equally
-      spaced nodes. What does it illustrate?
+  - id: exp-series-terms
+    topic: iterative methods
+    prompt: "Adding terms of the Maclaurin series of $e^x$ at $x = 0.5$ until $|\\varepsilon_a| < \\varepsilon_s$ for three significant figures requires how many terms?"
+    verify: "len(A.series_until_converged(A.exp_maclaurin_term, 0.5, A.stopping_criterion(3)))"
     options:
-      - text: "High-order interpolation on equally spaced nodes can oscillate strongly near the ends of the interval."
+      - text: "6"
         correct: true
-        feedback: "Correct – the Runge phenomenon."
-      - text: "The polynomial does not pass through the nodes."
-        feedback: "It does pass through all of them."
-      - text: "Higher order always reduces the error everywhere."
-        feedback: "The picture shows the opposite near the ends."
-      - text: "The Lagrange form is unstable but the Newton form would not oscillate."
-        feedback: "Both forms represent the same polynomial."
-    explanation: "Use lower-order (piecewise) interpolation, or nodes clustered near the ends (Chebyshev nodes) – see Exercise 2.5."
+        feedback: "Correct – the 6-term estimate is 1.648698."
+      - text: "3"
+        feedback: "After 3 terms $\\varepsilon_a$ = 7.69 %, still above 0.05 %."
+      - text: "4"
+        feedback: "After 4 terms $\\varepsilon_a$ = 1.27 %."
+      - text: "8"
+        feedback: "Iteration stops earlier."
+    explanation: "$\\varepsilon_s = 0.05\\%$; the approximate errors are 33.3, 7.69, 1.27, 0.158, 0.0158 % for 2–6 terms."
+
+  - id: ea-vs-et
+    topic: iterative methods
+    prompt: "In the $e^{0.5}$ series example, how does $|\\varepsilon_a|$ compare with $|\\varepsilon_t|$?"
+    options:
+      - text: "$|\\varepsilon_a|$ is larger – a conservative error estimate."
+        correct: true
+        feedback: "Correct."
+      - text: "$|\\varepsilon_a|$ is always smaller."
+        feedback: "Compare e.g. 33.3 % with 9.02 % after two terms."
+      - text: "They are always equal."
+        feedback: "They are computed differently."
+      - text: "$\\varepsilon_a$ cannot be computed without the true value."
+        feedback: "That is exactly what $\\varepsilon_a$ is for."
+    explanation: "When $|\\varepsilon_a| < \\varepsilon_s$, the result is at least as accurate as required."

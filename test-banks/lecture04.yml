@@ -1,0 +1,143 @@
+# Question bank – Lecture 4: Roots of equations, bracketing methods, bisection
+# (format: see README.md in this folder)
+id: lecture04
+title: "Lecture 4 – Root Finding: Bracketing Methods, Bisection"
+lecture: 4
+description: "Roots of equations, graphical method, bracketing, the bisection algorithm, error bound, number of iterations."
+questions_per_attempt: 10
+pass_mark: 0.7
+questions:
+  - id: root-definition
+    topic: roots of equations
+    prompt: "A root of the equation $f(x) = 0$ is"
+    options:
+      - text: "a value of $x$ where the graph of $f$ meets the $x$-axis"
+        correct: true
+        feedback: "Correct."
+      - text: "a value of $x$ where $f$ has a maximum"
+        feedback: "That is an optimum."
+      - text: "the value $f(0)$"
+        feedback: "That is the intercept with the $f$-axis."
+      - text: "a value of $x$ where $f'(x) = 0$"
+        feedback: "That is a stationary point."
+    explanation: "Roots satisfy $f(x) = 0$."
+
+  - id: bracket-condition
+    topic: bracketing
+    prompt: "Initial guesses $x_l$ and $x_u$ **bracket** a root of a continuous function when"
+    options:
+      - text: "$f(x_l)\\,f(x_u) < 0$"
+        correct: true
+        feedback: "Correct – the function changes sign."
+      - text: "$f(x_l)\\,f(x_u) > 0$"
+        feedback: "Same sign: an even number of roots (possibly none)."
+      - text: "$f(x_l) + f(x_u) = 0$"
+        feedback: "The sign change is what matters."
+      - text: "$x_l\\,x_u < 0$"
+        feedback: "The condition concerns the function values."
+    explanation: "A sign change guarantees at least one root in $(x_l, x_u)$ for a continuous function."
+
+  - id: upper-subinterval
+    topic: bisection algorithm
+    prompt: "In the bisection method, $f(x_l)\\,f(x_r) > 0$. What is the next step?"
+    options:
+      - text: "Set $x_l = x_r$ – the root lies in the upper subinterval."
+        correct: true
+        feedback: "Correct."
+      - text: "Set $x_u = x_r$ – the root lies in the lower subinterval."
+        feedback: "That is the case $f(x_l)f(x_r) < 0$."
+      - text: "Stop – $x_r$ is the root."
+        feedback: "Only when $f(x_l)f(x_r) = 0$."
+      - text: "Restart with new initial guesses."
+        feedback: "The bracket simply shrinks."
+    explanation: "$f(x_l)$ and $f(x_r)$ have the same sign, so the sign change is in $[x_r, x_u]$."
+
+  - id: first-estimate
+    topic: bisection algorithm
+    prompt: "For $f(x) = x - 0.1\\sin x - 0.5$ on $[0.5, 0.6]$: $f(0.5) < 0$, $f(0.55) < 0$. What is the second estimate $x_r$?"
+    verify: "R.bisection(lambda x: x - 0.1*math.sin(x) - 0.5, 0.5, 0.6).history[2][1]"
+    options:
+      - text: "0.575"
+        correct: true
+        feedback: "Correct."
+      - text: "0.525"
+        feedback: "Same signs ⇒ upper subinterval $[0.55, 0.6]$."
+      - text: "0.55"
+        feedback: "That is the first estimate."
+      - text: "0.5524799869"
+        feedback: "That is the true root."
+    explanation: "$f(0.5)f(0.55) > 0$ ⇒ $x_l = 0.55$; $x_r = (0.55 + 0.6)/2 = 0.575$."
+
+  - generator: bisection_next_bracket
+    id: gen-bisect
+    topic: bisection algorithm
+    variants: 8
+    seed: 41
+
+  - id: error-bound
+    topic: bisection error
+    prompt: "After an iteration the bracket is $[0.55, 0.6]$ and $x_r = 0.575$. What can be said about the true root?"
+    options:
+      - text: "It lies within $0.575 \\pm 0.025$."
+        correct: true
+        feedback: "Correct – half of the bracket width."
+      - text: "It lies within $0.575 \\pm 0.05$."
+        feedback: "The midpoint is at most half the width from either end."
+      - text: "Nothing can be said without the true root."
+        feedback: "Bisection gives an exact error bound."
+      - text: "It equals 0.575."
+        feedback: "Only an estimate."
+    explanation: "The root lies in $(x_r - \\Delta x/2,\\, x_r + \\Delta x/2)$ with $\\Delta x = x_u - x_l$."
+
+  - generator: bisection_iterations
+    id: gen-niter
+    topic: bisection error
+    variants: 6
+    seed: 42
+
+  - id: iterations-example
+    topic: bisection error
+    prompt: "Bisection on $[0.5, 0.6]$ stops when the final bracket width is about $3.8\\times10^{-7}$. How many iterations were made?"
+    verify: "R.bisection(lambda x: x - 0.1*math.sin(x) - 0.5, 0.5, 0.6, es=1e-6).n_iter"
+    options:
+      - text: "18"
+        correct: true
+        feedback: "Correct: $\\log_2(0.1/3.8\\times10^{-7}) \\approx 18$."
+      - text: "8"
+        feedback: "Compute $\\log_2(\\Delta x^0/\\Delta x^n)$."
+      - text: "100"
+        feedback: "Far fewer iterations are needed."
+      - text: "6"
+        feedback: "Each iteration only halves the bracket."
+    explanation: "$\\Delta x^n = \\Delta x^0/2^n$ ⇒ $n = \\log_2(0.1/3.8\\times10^{-7}) = 18$."
+
+  - id: quad-root
+    topic: roots of equations
+    prompt: "The largest real root of $f(x) = -0.5x^2 + 2.5x + 4.5$ is"
+    verify: "round((-2.5 - math.sqrt(2.5**2 + 4*0.5*4.5)) / (2*-0.5), 4)"
+    options:
+      - text: "6.4051"
+        correct: true
+        feedback: "Correct."
+      - text: "-1.4051"
+        feedback: "That is the smaller root."
+      - text: "2.5"
+        feedback: "That is the location of the maximum."
+      - text: "7.5"
+        feedback: "That is the first bisection estimate on [5, 10]."
+    explanation: "$x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ with $a = -0.5$, $b = 2.5$, $c = 4.5$."
+
+  - id: ea-conservative
+    topic: bisection error
+    prompt: "For bisection, why is it safe to stop when $|\\varepsilon_a| < \\varepsilon_s$?"
+    options:
+      - text: "$|\\varepsilon_a|$ is an upper bound for $|\\varepsilon_t|$."
+        correct: true
+        feedback: "Correct – the approximate error is never smaller than the true one."
+      - text: "$\\varepsilon_a$ equals $\\varepsilon_t$ exactly."
+        feedback: "In example 5.1 they differ in every iteration."
+      - text: "Bisection always converges in one step."
+        feedback: "It converges linearly: the bracket halves each step."
+      - text: "It is not safe; one must also know the true root."
+        feedback: "Bisection bounds the true error without knowing the root."
+    explanation: "$|\\varepsilon_a| = |(x_u - x_l)/(x_u + x_l)|$ is an exact upper bound on the true error."

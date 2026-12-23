@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from numtech import interpolation as I, optimization as O, plotting as P  # noqa: E402
+from numtech import roots as R, accuracy as A  # noqa: E402
 from numtech.style import use_course_style  # noqa: E402
 from test_generators import GENERATORS  # noqa: E402
 
@@ -115,7 +116,7 @@ def verify_expression(qid: str, q: dict) -> None:
     expr = q.get("verify")
     if not expr:
         return
-    value = eval(expr, {"I": I, "O": O, "np": np, "math": math})  # trusted, repo-controlled
+    value = eval(expr, {"I": I, "O": O, "R": R, "A": A, "np": np, "math": math})  # trusted, repo-controlled
     correct = next(o["text"] for o in q["options"] if o.get("correct"))
     if f"{value}" != correct.strip() and not math.isclose(float(correct), float(value), rel_tol=1e-12):
         raise BankError(f"{qid}: verify gives {value}, answer key says {correct}")

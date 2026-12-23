@@ -1,0 +1,225 @@
+# Question bank – Lecture 12: Multidimensional unconstrained optimization
+# ---------------------------------------------------------------------------
+# Edit this file to change the test; run `python tools/build_tests.py` to rebuild.
+# Text fields accept Markdown, HTML and LaTeX ($...$ inline, $$...$$ display).
+# Question kinds:
+#   * static   – prompt + options (exactly one `correct: true`) + explanation
+#   * generator – `generator: <name>` from tools/test_generators.py, `variants: N`;
+#                 numbers are randomized and answers computed with numtech.
+# Optional `verify:` – a Python expression (numtech available as I, O, np, math)
+#   whose value, rounded as in the correct option, must equal the correct option text.
+id: lecture12
+title: "Lecture 12 – Multidimensional Unconstrained Optimization"
+lecture: 12
+description: "Random search, genetic algorithm, gradient, univariate search, steepest ascent."
+questions_per_attempt: 10
+pass_mark: 0.7
+questions:
+  - id: rs-disadvantage
+    topic: random search
+    prompt: "What is the main **disadvantage** of the random search method?"
+    options:
+      - text: "It converges very slowly and needs a very large number of function evaluations."
+        correct: true
+        feedback: "Right – in the lecture 20 000 trials gave only a moderately accurate maximum."
+      - text: "It requires the gradient of the objective function."
+        feedback: "No – random search uses only function values; this is its main advantage."
+      - text: "It only works for functions of one variable."
+        feedback: "It works in any number of dimensions (but gets slower as the dimension grows)."
+      - text: "It always converges to the nearest local maximum."
+        feedback: "Random search samples the whole box, so it is not trapped by local maxima."
+    explanation: >
+      Random search needs no derivatives and samples the whole domain, so it can find the global
+      optimum, but improvements become rare as the estimate improves: the error decreases very
+      slowly with the number of trials.
+
+  - id: ga-elitism
+    topic: genetic algorithm
+    prompt: >
+      In the genetic algorithm of the lecture the two best individuals are copied unchanged to
+      the next generation. What is the consequence?
+    options:
+      - text: "The best fitness in the population can never decrease from one generation to the next."
+        correct: true
+        feedback: "Correct – this is called elitism."
+      - text: "The population converges after exactly two generations."
+        feedback: "No – convergence takes many generations."
+      - text: "No mutation is needed any more."
+        feedback: "Mutation is still needed to keep genetic diversity."
+      - text: "The algorithm becomes a gradient method."
+        feedback: "No derivatives are used anywhere in the GA."
+    explanation: >
+      Because the elite survive, the best individual of the new population is at least as good as
+      the old one: the convergence plot (best value vs. generation) is non-decreasing.
+
+  - id: ga-crossover
+    topic: genetic algorithm
+    prompt: "In the lecture's crossover function, each coordinate of a child is …"
+    options:
+      - text: "a random number between the corresponding coordinates of the two parents."
+        correct: true
+        feedback: "Correct (`RandomReal[{x1, x2}]` / `a + (b - a)·U(0,1)`)."
+      - text: "the average of the two parents' coordinates."
+        feedback: "That would be deterministic; the lecture's crossover is random."
+      - text: "copied from the fitter parent."
+        feedback: "Both parents contribute; the child lies between them."
+      - text: "a random number anywhere in the search box."
+        feedback: "That would discard the information carried by the parents."
+    explanation: "Offspring lie in the box spanned by the two parents; mutation can then move them slightly outside."
+
+  - id: ga-mutation
+    topic: genetic algorithm
+    prompt: "What is the purpose of **mutation** in a genetic algorithm?"
+    options:
+      - text: "To maintain genetic diversity so that the population does not stagnate prematurely."
+        correct: true
+        feedback: "Correct."
+      - text: "To guarantee that every child is better than its parents."
+        feedback: "Mutations are random and may make individuals worse."
+      - text: "To sort the population by fitness."
+        feedback: "Sorting is the selection step."
+      - text: "To compute the gradient numerically."
+        feedback: "The GA does not use gradients."
+    explanation: >
+      Without mutation, offspring always lie between existing individuals, so the population can
+      collapse onto a region that does not contain the optimum.
+
+  - id: univariate-idea
+    topic: univariate search
+    prompt: "Which statement describes the (naive) **univariate search** of the lecture?"
+    options:
+      - text: "One variable is changed at a time while the others are held constant, giving a sequence of 1-D searches."
+        correct: true
+        feedback: "Correct."
+      - text: "All variables are changed simultaneously along the gradient."
+        feedback: "That is steepest ascent."
+      - text: "Random points are tried and the best one is kept."
+        feedback: "That is random search."
+      - text: "The Hessian matrix is inverted at every step."
+        feedback: "That is Newton's method in several dimensions (not covered here)."
+    explanation: "The path moves parallel to the coordinate axes; near the optimum (especially in tilted ridges) this becomes inefficient."
+
+  - id: gradient-meaning
+    topic: gradient
+    prompt: "At a point $(a, b)$ the gradient $\\nabla f(a, b)$ …"
+    options:
+      - text: "points in the direction of steepest ascent; its length is the slope in that direction."
+        correct: true
+        feedback: "Correct."
+      - text: "points toward the global maximum of $f$."
+        feedback: "Only locally steepest – it does not 'know' where the global maximum is."
+      - text: "is tangent to the contour line through $(a, b)$."
+        feedback: "It is **perpendicular** to the contour line."
+      - text: "is zero unless $(a, b)$ is an optimum."
+        feedback: "It is zero **at** stationary points, not elsewhere."
+    explanation: "$\\nabla f = (\\partial f/\\partial x)\\,\\mathbf i + (\\partial f/\\partial y)\\,\\mathbf j$ gives the direction of the largest directional derivative."
+
+  - generator: central_difference_gradient
+    id: gen-gradient
+    topic: gradient
+    variants: 8
+    seed: 11
+
+  - id: g-of-h
+    topic: steepest ascent
+    prompt: "In the steepest-ascent method the 1-D function searched along the gradient from $(x_0, y_0)$ is"
+    options:
+      - text: "$g(h) = f\\!\\left(x_0 + \\frac{\\partial f}{\\partial x}h,\\; y_0 + \\frac{\\partial f}{\\partial y}h\\right)$"
+        correct: true
+        feedback: "Correct – the derivatives are evaluated at $(x_0, y_0)$ and kept fixed."
+      - text: "$g(h) = f(x_0 + h,\\; y_0 + h)$"
+        feedback: "This moves along the diagonal, not along the gradient."
+      - text: "$g(h) = \\nabla f(x_0, y_0)\\, h$"
+        feedback: "This is only the linear part (the tangent), not the function itself."
+      - text: "$g(h) = f(x_0, y_0) + h^2$"
+        feedback: "No – $g$ is the restriction of $f$ to the search line."
+    explanation: "$g(h)$ is the intersection of the surface with the vertical plane through the point and the gradient; its maximum $h^*$ tells where to stop."
+
+  - generator: steepest_ascent_hstar
+    id: gen-hstar
+    topic: steepest ascent
+    variants: 8
+    seed: 5
+
+  - id: perpendicular
+    topic: steepest ascent
+    prompt: "In the (optimal) steepest-ascent method, two successive search directions are"
+    options:
+      - text: "perpendicular to each other."
+        correct: true
+        feedback: "Correct – at $h^*$ the new gradient has no component along the old direction."
+      - text: "parallel to each other."
+        feedback: "Then the line search would not have been finished."
+      - text: "always parallel to the coordinate axes."
+        feedback: "That is the univariate search."
+      - text: "at 45° to each other."
+        feedback: "Check $g'(h^*) = \\nabla f(\\mathbf x_{new})\\cdot\\nabla f(\\mathbf x_{old}) = 0$."
+    explanation: "Since $g'(h^*) = \\nabla f(\\mathbf x_{i+1})\\cdot\\nabla f(\\mathbf x_i) = 0$, the path zig-zags with right angles (the lecture's list of gradients shows this)."
+
+  - id: paths-figure
+    topic: interpretation of graphs
+    image: img/l1_paths.png
+    prompt: "The figure shows three optimization paths on the same contour map. Which panel was produced by the **steepest-ascent** method?"
+    options:
+      - text: "Panel B"
+        correct: true
+        feedback: "Correct – few long steps, each turning by 90°."
+      - text: "Panel A"
+        feedback: "Steps parallel to the axes: univariate search."
+      - text: "Panel C"
+        feedback: "Scattered improvements without a direction: random search."
+    explanation: "Univariate search moves parallel to the axes (A); steepest ascent takes long steps with right-angle turns (B); random search jumps (C)."
+
+  - id: fd-accuracy
+    topic: error analysis
+    prompt: >
+      The gradient is estimated by central differences with step $\Delta$. If $\Delta$ is reduced
+      from $10^{-2}$ to $10^{-3}$ (and round-off is negligible), the truncation error of the
+      estimate is reduced approximately by a factor of
+    options:
+      - text: "100"
+        correct: true
+        feedback: "Correct – the error is $O(\\Delta^2)$."
+      - text: "10"
+        feedback: "That would be the case for the forward difference, $O(\\Delta)$."
+      - text: "1000"
+        feedback: "The central difference is second-order, not third."
+      - text: "It does not change."
+        feedback: "The truncation error depends on $\\Delta$."
+    explanation: "$\\frac{f(x+\\Delta)-f(x-\\Delta)}{2\\Delta} = f'(x) + \\frac{f'''(\\xi)}{6}\\Delta^2$."
+
+  - id: tolerance-floor
+    topic: convergence
+    prompt: >
+      Steepest ascent with a central-difference gradient ($\Delta = 10^{-3}$) is asked to stop when
+      $\|\nabla f\| < 10^{-8}$, but it never does – the computed gradient norm stagnates near
+      $3\times10^{-6}$. The most likely reason is:
+    options:
+      - text: "The finite-difference gradient itself has an error of order $10^{-6}$, so smaller values cannot be resolved."
+        correct: true
+        feedback: "Correct – the truncation error $\\sim f'''\\Delta^2/6$ sets an accuracy floor."
+      - text: "The method has diverged."
+        feedback: "The iterates stay at the maximum; it is the stopping test that cannot be met."
+      - text: "The starting point was a saddle point."
+        feedback: "The method reached the maximum; the problem is the tolerance."
+      - text: "Steepest ascent can only reach a tolerance of $10^{-3}$."
+        feedback: "The attainable accuracy depends on $\\Delta$ and $f$, not on a fixed number."
+    explanation: "Choose the tolerance consistent with the derivative approximation (or use analytic derivatives / a smaller $\\Delta$)."
+
+  - id: method-choice
+    topic: algorithm selection
+    prompt: >
+      You must maximize a noisy, non-differentiable simulation output of 3 design variables that
+      has many local maxima, and each evaluation is cheap. Which method of the lecture is the most
+      suitable **first** choice?
+    options:
+      - text: "The genetic algorithm."
+        correct: true
+        feedback: "Correct – it needs no derivatives and explores the whole domain."
+      - text: "Steepest ascent with central-difference gradients."
+        feedback: "Noise and non-smoothness ruin finite-difference gradients; it also finds only a local maximum."
+      - text: "Univariate search with the modified secant method."
+        feedback: "Also derivative-based and local."
+      - text: "Newton's method with the exact Hessian."
+        feedback: "The function is not differentiable."
+    explanation: "Direct (derivative-free, global) methods suit noisy/non-smooth problems; a gradient method can polish the result afterwards if the function is smooth near the optimum."

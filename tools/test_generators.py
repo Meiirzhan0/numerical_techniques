@@ -13,8 +13,13 @@ from __future__ import annotations
 
 import numpy as np
 
+import math
+
+from numtech import accuracy as A
 from numtech import interpolation as I
+from numtech import odes as D
 from numtech import optimization as O
+from numtech import roots as R
 
 GENERATORS = {}
 
@@ -177,4 +182,129 @@ def newton_error_estimate(rng):
     ], 5)
     expl = (f"$R_2 \\approx f[x_3,x_2,x_1,x_0](x-x_0)(x-x_1)(x-x_2) = {b3:.6f}\\cdot"
             f"({x:g}-{xs[0]:g})({x:g}-{xs[1]:g})({x:g}-{xs[2]:g}) = {R:.5f}$.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+# ---------------------------------------------------------------------------
+# Lectures 1–4
+# ---------------------------------------------------------------------------
+
+@generator
+def euler_parachutist_step(rng):
+    m = float(rng.choice([60, 70, 80, 90, 100]))
+    b = float(rng.choice([10, 15, 20, 25]))
+    g = 9.81
+    h = float(rng.choice([0.5, 1.0]))
+    v0 = float(rng.choice([2.0, 3.0, 4.0, 5.0]))
+    t, v = D.euler(D.parachutist_rhs(m, b, g), 0.0, v0, h, h)
+    v1 = float(v[-1])
+    prompt = (f"A parachutist ($m = {m:g}$ kg, drag $bv^2$ with $b = {b:g}$ kg/m, $g = 9.81$ m/s²) has "
+              f"$v(t_i) = {v0:g}$ m/s. Using Euler's method with $\\Delta t = {h:g}$ s, what is $v(t_{{i+1}})$ (m/s)?")
+    opts = _options((v1, True, "Correct."), [
+        (v0 + h * (g - b * v0 / m), False, "The drag is proportional to $v^2$, not $v$."),
+        (v0 + (g - b / m * v0 ** 2), False, "You forgot to multiply the slope by $\\Delta t$."),
+        (v0 + h * (g + b / m * v0 ** 2), False, "Drag acts against the motion: its sign is negative."),
+        (v0 + h * g, False,
+         "This ignores the drag force."),
+    ], 3)
+    expl = (f"$v_{{i+1}} = v_i + \\left(g - \\tfrac{{b}}{{m}}v_i^2\\right)\\Delta t = {v0:g} + "
+            f"\\left(9.81 - \\tfrac{{{b:g}}}{{{m:g}}}\\cdot{v0:g}^2\\right)\\cdot{h:g} = {v1:.3f}$ m/s.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def approx_error_value(rng):
+    prev = float(np.round(rng.uniform(1, 5), 3))
+    cur = float(np.round(prev * (1 + rng.choice([-1, 1]) * rng.uniform(0.01, 0.2)), 3))
+    ea = A.approx_relative_error(prev, cur) * 100
+    prompt = (f"Two successive iterations give the approximations {prev:g} (previous) and {cur:g} (current). "
+              f"What is the approximate percent relative error $\\varepsilon_a$ (%)?")
+    opts = _options((ea, True, "Correct."), [
+        ((cur - prev) / prev * 100, False, "Normalize by the **current** approximation."),
+        (-ea, False, "Sign: $\\varepsilon_a$ = (current − previous)/current."),
+        (cur - prev, False, "This is the absolute change, not the relative error in %."),
+        (ea / 100, False, "This is the fraction; multiply by 100 % for the percentage."),
+    ], 3)
+    expl = (f"$\\varepsilon_a = \\dfrac{{{cur:g} - {prev:g}}}{{{cur:g}}}\\,100\\,\\% = {ea:.3f}\\,\\%$ (Eq. 3.5).")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def finite_difference_value(rng):
+    a, b, c = (int(v) for v in rng.integers(-3, 4, 3))
+    a = a or 1
+    x0 = float(rng.choice([0.5, 1.0, 1.5, 2.0]))
+    h = float(rng.choice([0.1, 0.25, 0.5]))
+    f = lambda x: a * x ** 3 + b * x ** 2 + c * x
+    kind = rng.choice(["forward", "backward", "centered"])
+    vals = {"forward": A.forward_difference(f, x0, h), "backward": A.backward_difference(f, x0, h),
+            "centered": A.central_difference(f, x0, h)}
+    true = 3 * a * x0 ** 2 + 2 * b * x0 + c
+    others = [(vals[k], False, f"This is the {k} difference.") for k in vals if k != kind]
+    opts = _options((vals[kind], True, "Correct."), others + [
+        (true, False, "This is the exact derivative $f'(x)$."),
+        ((f(x0 + h) - f(x0 - h)) / h, False, "The centered difference divides by $2h$."),
+    ], 4)
+    formula = {"forward": "\\dfrac{f(x+h)-f(x)}{h}", "backward": "\\dfrac{f(x)-f(x-h)}{h}",
+               "centered": "\\dfrac{f(x+h)-f(x-h)}{2h}"}[kind]
+    prompt = (f"Estimate $f'({x0:g})$ for $f(x) = {poly((a, 'x^3'), (b, 'x^2'), (c, 'x'))}$ with the "
+              f"**{kind}** difference and $h = {h:g}$.")
+    expl = (f"${formula} = {vals[kind]:.4f}$; the exact value is $f'({x0:g}) = {true:.4f}$ "
+            f"(forward/backward errors are $O(h)$, the centered error is $O(h^2)$).")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def bisection_next_bracket(rng):
+    r = 2.5
+    while min(abs(r - m) for m in (1.75, 2.5, 3.25)) < 0.05:
+        r = float(np.round(rng.uniform(1.2, 3.8), 2))
+    xl, xu = 1.0, 4.0
+    f = lambda x: x ** 2 - r ** 2
+    states = [(xl, xl, xu)]
+    for _ in range(2):
+        states.append(R.bisection_step(f, states[-1]))
+    l2, x2, u2 = states[2]
+    prompt = (f"Bisection is applied to $f(x) = x^2 - {r * r:.4f}$ with $x_l = 1$, $x_u = 4$. "
+              f"What is the root estimate $x_r$ after the **second** iteration?")
+    alt = (states[1][0] + states[1][2]) / 2
+    opts = _options((x2, True, "Correct."), [
+        (2.5, False, "This is the first estimate."),
+        (1.75 if abs(x2 - 1.75) > 1e-9 else 3.25, False, "You kept the wrong subinterval."),
+        (r, False, "This is the true root, not the second bisection estimate."),
+        ((states[1][1] + 4.0) / 2 if abs(alt - (states[1][1] + 4.0) / 2) > 1e-9 else 2.0, False,
+         "Check the sign of $f(x_l)f(x_r)$ to choose the subinterval."),
+    ], 4)
+    expl = (f"$x_r^{{(1)}} = 2.5$, $f(1)f(2.5) {'<' if f(1) * f(2.5) < 0 else '>'} 0$ → bracket "
+            f"$[{states[1][0]:g}, {states[1][2]:g}]$; $x_r^{{(2)}} = {x2:g}$.")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def bisection_iterations(rng):
+    dx = float(rng.choice([1, 2, 4, 5, 10]))
+    ead = float(rng.choice([1e-2, 1e-3, 1e-4, 5e-4]))
+    n = R.bisection_iterations_needed(0.0, dx, ead)
+    prompt = (f"The initial bracket has width $\\Delta x^0 = {dx:g}$. How many bisection iterations "
+              f"guarantee an absolute error $E_a \\le {ead:g}$?")
+    opts = [{"text": str(k), "correct": k == n,
+             "feedback": "Correct." if k == n else
+             ("Round $\\log_2(\\Delta x^0/E_{a,d})$ **up**." if k == n - 1 else "Use $n = \\log_2(\\Delta x^0/E_{a,d})$.")}
+            for k in sorted({n, n - 1, n + 1, n + 3})]
+    expl = (f"$n = \\log_2\\left(\\dfrac{{{dx:g}}}{{{ead:g}}}\\right) = {math.log2(dx / ead):.2f}$ → "
+            f"$n = {n}$ (Eq. 5.5).")
+    return {"prompt": prompt, "options": opts, "explanation": expl}
+
+
+@generator
+def stopping_criterion_value(rng):
+    n = int(rng.integers(2, 7))
+    es = A.stopping_criterion(n) * 100
+    cands = [(es, True, "Correct."),
+             (0.5 * 10 ** (1 - n), False, "The exponent is $2 - n$."),
+             (10 ** (2 - n), False, "Don't forget the factor 0.5."),
+             (0.5 * 10 ** (2 - n) / 100, False, "This is the fraction; the question asks for percent.")]
+    opts = [{"text": f"{v:g} %", "correct": ok, "feedback": fb} for v, ok, fb in cands]
+    prompt = f"Which stopping criterion $\\varepsilon_s$ (in %) guarantees a result correct to at least {n} significant figures?"
+    expl = f"$\\varepsilon_s = (0.5\\times10^{{2-{n}}})\\,\\% = {es:g}\\,\\%$ (Eq. 3.7)."
     return {"prompt": prompt, "options": opts, "explanation": expl}

@@ -3,7 +3,7 @@
 Every notebook starts with::
 
     from numtech.style import use_course_style
-    use_course_style(lecture=1)
+    use_course_style(lecture=12)
 
 which
 
@@ -76,6 +76,10 @@ def use_course_style(lecture: int | None = None, inject_css: bool = True, quiet:
     quiet : bool
         If ``False``, print which style files were loaded.
     """
+    # library-internal deprecation notices (e.g. from the browser build of Matplotlib)
+    # are not meant for students and would clutter the slides
+    import warnings
+    warnings.filterwarnings("ignore", category=mpl.MatplotlibDeprecationWarning)
     plt.style.use("default")
     for f in mpl_style_files(lecture):
         plt.style.use(f)

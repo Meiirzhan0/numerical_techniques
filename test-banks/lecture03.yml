@@ -1,0 +1,197 @@
+# Question bank – Lecture 3: Round-off and truncation errors, Taylor series
+# (format: see README.md in this folder)
+id: lecture03
+title: "Lecture 3 – Round-off and Truncation Errors, Taylor Series"
+lecture: 3
+description: "Number representation, floating point, round-off, Taylor series, truncation errors, finite differences, total error."
+questions_per_attempt: 10
+pass_mark: 0.7
+questions:
+  - id: binary-173
+    topic: number representation
+    prompt: "Which binary number equals the decimal number 173?"
+    options:
+      - text: "10101101"
+        correct: true
+        feedback: "Correct: 128 + 32 + 8 + 4 + 1."
+      - text: "10110101"
+        feedback: "That is 181."
+      - text: "11101101"
+        feedback: "That is 237."
+      - text: "10101011"
+        feedback: "That is 171."
+    explanation: "$173 = 1\\cdot2^7 + 0\\cdot2^6 + 1\\cdot2^5 + 0\\cdot2^4 + 1\\cdot2^3 + 1\\cdot2^2 + 0\\cdot2^1 + 1\\cdot2^0$."
+
+  - id: signed-magnitude
+    topic: number representation
+    prompt: "In a 16-bit signed-magnitude word, $-173$ is stored as"
+    verify: "A.signed_magnitude_word(-173)"
+    options:
+      - text: "1000000010101101"
+        correct: true
+        feedback: "Correct – sign bit 1, then the 15-bit magnitude."
+      - text: "0000000010101101"
+        feedback: "That is +173."
+      - text: "1010110100000000"
+        feedback: "The magnitude is right-aligned."
+      - text: "1111111101010011"
+        feedback: "That is the two's-complement form, not signed magnitude."
+    explanation: "The first bit holds the sign (1 = negative); the remaining 15 bits hold $|{-173}| = 10101101_2$."
+
+  - id: mantissa-exponent
+    topic: floating point
+    prompt: "In a normalized base-10 floating-point system, 156.78 is written as"
+    options:
+      - text: "$0.15678\\times10^3$"
+        correct: true
+        feedback: "Correct – mantissa 0.15678, exponent 3."
+      - text: "$15.678\\times10^1$"
+        feedback: "The mantissa should satisfy $0.1 \\le m < 1$."
+      - text: "$0.15678\\times10^2$"
+        feedback: "That is 15.678."
+      - text: "$156.78\\times10^0$"
+        feedback: "Not normalized."
+    explanation: "$x = m\\cdot b^e$ with $1/b \\le |m| < 1$."
+
+  - id: smearing
+    topic: round-off
+    prompt: "What does Python print for `(1.0 + 1e-20) - 1.0`?"
+    options:
+      - text: "0.0"
+        correct: true
+        feedback: "Correct – the small number is lost when it is added to 1.0 (smearing)."
+      - text: "1e-20"
+        feedback: "That is the exact result, but double precision keeps only ~16 digits."
+      - text: "1.0"
+        feedback: "The subtraction removes the 1."
+      - text: "an OverflowError"
+        feedback: "No overflow happens."
+    explanation: "Machine epsilon is about $2.2\\times10^{-16}$, so $1 + 10^{-20}$ rounds to 1."
+
+  - id: chopping
+    topic: round-off
+    prompt: "A 4-digit decimal computer that chops adds $0.1557\\cdot10^1 + 0.4381\\cdot10^{-1}$. The result is"
+    options:
+      - text: "$0.1600\\cdot10^1$"
+        correct: true
+        feedback: "Correct – the last two digits of the shifted mantissa are lost."
+      - text: "$0.160081\\cdot10^1$"
+        feedback: "Only four digits of the mantissa are kept."
+      - text: "$0.1601\\cdot10^1$"
+        feedback: "Chopping does not round up."
+      - text: "$0.5938\\cdot10^0$"
+        feedback: "Align the exponents before adding."
+    explanation: "$0.4381\\cdot10^{-1} \\to 0.004381\\cdot10^1$; the sum $0.160081\\cdot10^1$ is chopped to $0.1600\\cdot10^1$."
+
+  - id: exact-arith
+    topic: round-off
+    prompt: "Which Python expression gives **exactly** $10^{-20}$ for $(x + 10^{-20}) - x$ with $x = 1$?"
+    options:
+      - text: "`(Fraction(1) + Fraction(1, 10**20)) - Fraction(1)`"
+        correct: true
+        feedback: "Correct – rational arithmetic is exact."
+      - text: "`(1.0 + 1e-20) - 1.0`"
+        feedback: "Floating point loses the small term."
+      - text: "`(np.float64(1) + 1e-20) - 1`"
+        feedback: "Still double precision."
+      - text: "`round((1 + 1e-20) - 1, 20)`"
+        feedback: "The information is already lost before rounding."
+    explanation: "`fractions.Fraction` and SymPy `Rational` work without round-off – but much more slowly."
+
+  - id: taylor-zero-order
+    topic: Taylor series
+    prompt: "The zero-order Taylor approximation of $\\cos x$ at $x_{i+1} = \\pi/3$ from $x_i = \\pi/4$ has a true relative error of about"
+    verify: "round(100*A.true_relative_error(0.5, math.cos(math.pi/4)), 1)"
+    options:
+      - text: "-41.4"
+        correct: true
+        feedback: "Correct: $(0.5 - 0.7071)/0.5$."
+      - text: "-4.4"
+        feedback: "That is the first-order approximation."
+      - text: "29.3"
+        feedback: "Normalize by the true value 0.5."
+      - text: "0.0"
+        feedback: "$\\cos(\\pi/4) \\ne \\cos(\\pi/3)$."
+    explanation: "$f(\\pi/3) \\cong \\cos(\\pi/4) = 0.7071$; $\\varepsilon_t = (0.5 - 0.7071)/0.5 = -41.4\\%$ (value in %)."
+
+  - id: taylor-exact-poly
+    topic: Taylor series
+    prompt: "For which function is a **third-order** Taylor expansion exact for any step $h$?"
+    options:
+      - text: "$f(x) = 2x^3 - x + 7$"
+        correct: true
+        feedback: "Correct – the remainder involves $f^{(4)} = 0$."
+      - text: "$f(x) = \\cos x$"
+        feedback: "Its derivatives never vanish."
+      - text: "$f(x) = e^x$"
+        feedback: "All derivatives equal $e^x$."
+      - text: "$f(x) = x^4$"
+        feedback: "Its fourth derivative is 24, not 0."
+    explanation: "$R_n = \\dfrac{f^{(n+1)}(\\xi)}{(n+1)!}h^{n+1}$ vanishes for polynomials of order $\\le n$."
+
+  - id: fd-orders
+    topic: finite differences
+    prompt: "What are the orders of the truncation errors of the forward, backward and centered first-derivative approximations?"
+    options:
+      - text: "$O(h)$, $O(h)$, $O(h^2)$"
+        correct: true
+        feedback: "Correct."
+      - text: "$O(h^2)$, $O(h^2)$, $O(h)$"
+        feedback: "The centered difference is the more accurate one."
+      - text: "$O(h)$, $O(h^2)$, $O(h^2)$"
+        feedback: "Forward and backward are both first order."
+      - text: "all $O(h)$"
+        feedback: "The centered difference cancels the $h^2$ terms."
+    explanation: "Subtracting the backward from the forward Taylor expansion cancels the even terms, giving $O(h^2)$."
+
+  - generator: finite_difference_value
+    id: gen-fd
+    topic: finite differences
+    variants: 8
+    seed: 31
+
+  - id: centered-example
+    topic: finite differences
+    prompt: "For $f(x) = -0.1x^4 - 0.15x^3 - 0.5x^2 - 0.25x + 1.25$, the centered difference at $x = 0.5$ with $h = 0.25$ is"
+    verify: "round(A.central_difference(lambda x: -0.1*x**4 - 0.15*x**3 - 0.5*x**2 - 0.25*x + 1.25, 0.5, 0.25), 6)"
+    options:
+      - text: "-0.934375"
+        correct: true
+        feedback: "Correct ($\\varepsilon_t = -2.4\\%$)."
+      - text: "-1.154688"
+        feedback: "That is the forward difference."
+      - text: "-0.714063"
+        feedback: "That is the backward difference."
+      - text: "-0.912500"
+        feedback: "That is the true derivative."
+    explanation: "$\\dfrac{f(0.75) - f(0.25)}{0.5} = \\dfrac{0.636328 - 1.103516}{0.5} = -0.934375$."
+
+  - id: halving-step
+    topic: finite differences
+    prompt: "Halving $h$ reduces the error of the centered difference approximately by a factor of"
+    options:
+      - text: "4"
+        correct: true
+        feedback: "Correct – the error is $O(h^2)$."
+      - text: "2"
+        feedback: "That is the forward/backward behaviour."
+      - text: "8"
+        feedback: "That would be $O(h^3)$."
+      - text: "1 (no change)"
+        feedback: "The truncation error depends on $h$."
+    explanation: "$(h/2)^2 = h^2/4$."
+
+  - id: total-error
+    topic: total error
+    prompt: "Why does the error of a finite-difference derivative **increase** again when $h$ becomes very small (e.g. $10^{-12}$)?"
+    options:
+      - text: "Round-off error: $f(x+h) - f(x)$ subtracts nearly equal numbers."
+        correct: true
+        feedback: "Correct – the point of diminishing returns."
+      - text: "The truncation error grows as $h \\to 0$."
+        feedback: "Truncation error decreases with $h$."
+      - text: "The Taylor series diverges for small $h$."
+        feedback: "It converges better for small $h$."
+      - text: "Python cannot represent numbers below $10^{-10}$."
+        feedback: "Doubles go down to about $10^{-308}$."
+    explanation: "Total error = truncation (falls with $h$) + round-off (grows as $h \\to 0$)."

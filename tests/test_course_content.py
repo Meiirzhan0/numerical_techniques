@@ -14,6 +14,8 @@ LECTURES = [lec for part in COURSE["parts"] for lec in part["lectures"]]
 def test_every_listed_file_exists():
     for lec in LECTURES:
         for key in ("notebook", "exercises", "tool"):
+            if key == "tool" and key not in lec:          # calculators exist only for some lectures
+                continue
             assert (ROOT / "content" / lec[key]).is_file(), lec[key]
         assert (ROOT / "test-banks" / f"{lec['test']}.yml").is_file()
     assert (ROOT / "content" / COURSE["cross_topic"]["exercises"]).is_file()

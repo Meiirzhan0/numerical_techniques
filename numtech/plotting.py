@@ -416,3 +416,269 @@ def plot_divided_difference_diagram(n: int = 3, ax=None):
     ax.set_title("Recursive computation of finite divided differences "
                  "(top diagonal = Newton coefficients)", fontsize=11)
     return fig, ax
+
+
+# ---------------------------------------------------------------------------
+# Lectures 1–4: modelling, errors, Taylor series, bisection
+# ---------------------------------------------------------------------------
+
+def _box(ax, xy, w, h, text, fc="white", ec=None, fontsize=10.5, weight="normal"):
+    x, y = xy
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.04",
+                                fc=fc, ec=ec or COLORS["primary"], lw=1.6))
+    ax.text(x, y, text, ha="center", va="center", fontsize=fontsize, weight=weight)
+
+
+def plot_modeling_process(ax=None):
+    """Original diagram: the engineering problem-solving process (Lecture 1)."""
+    fig, ax = _ax2d(ax, figsize=(6.4, 6.0))
+    ax.axis("off")
+    ax.grid(False)
+    steps = [(5.0, 9.2, "Problem definition"),
+             (5.0, 7.4, "Mathematical model"),
+             (5.0, 5.4, "Problem-solving tools:\ncomputers, numerical methods,\nstatistics, graphics"),
+             (5.0, 3.3, "Numerical or graphical results"),
+             (5.0, 1.3, "Interpretation and implementation\n(design, optimization, communication)")]
+    for x, y, t in steps:
+        _box(ax, (x, y), 5.6, 1.1 if "\n" in t else 0.8, t,
+             fc=COLORS["primary"] if y == 7.4 else "white", fontsize=10.5)
+    ax.texts[1].set_color("white")
+    for (x0, y0, _), (x1, y1, t1) in zip(steps[:-1], steps[1:]):
+        ax.annotate("", xy=(x1, y1 + (0.62 if "\n" in t1 else 0.45)), xytext=(x0, y0 - 0.5),
+                    arrowprops=dict(arrowstyle="->", lw=1.8, color=COLORS["grey"]))
+    _box(ax, (0.75, 7.4), 1.3, 0.7, "Theory", fc="#eef3f8")
+    _box(ax, (9.25, 7.4), 1.3, 0.7, "Data", fc="#eef3f8")
+    ax.annotate("", xy=(2.1, 7.4), xytext=(1.5, 7.4), arrowprops=dict(arrowstyle="->", lw=1.8))
+    ax.annotate("", xy=(7.9, 7.4), xytext=(8.5, 7.4), arrowprops=dict(arrowstyle="->", lw=1.8))
+    ax.set_xlim(-0.1, 10.1)
+    ax.set_ylim(0.3, 10)
+    return fig, ax
+
+
+def plot_parachutist_forces(ax=None):
+    """Original sketch: forces on a falling parachutist (Lecture 1)."""
+    fig, ax = _ax2d(ax, figsize=(3.4, 4.6))
+    ax.axis("off")
+    ax.grid(False)
+    ax.add_patch(plt.Circle((0, 1.25), 0.22, fc=COLORS["primary"]))
+    ax.plot([0, 0], [1.02, 0.1], color=COLORS["primary"], lw=7, solid_capstyle="round")
+    ax.plot([-0.75, 0, 0.75], [0.95, 0.75, 0.95], color=COLORS["primary"], lw=5, solid_capstyle="round")
+    ax.plot([-0.45, 0, 0.45], [-0.75, 0.1, -0.75], color=COLORS["primary"], lw=5, solid_capstyle="round")
+    ax.annotate("", xy=(0, 2.45), xytext=(0, 1.55),
+                arrowprops=dict(arrowstyle="-|>", lw=2.5, color=COLORS["green"], mutation_scale=22))
+    ax.text(0.15, 2.15, r"$F_U = b v^2$  (drag)", color=COLORS["green"], fontsize=12)
+    ax.annotate("", xy=(0, -1.95), xytext=(0, -0.95),
+                arrowprops=dict(arrowstyle="-|>", lw=2.5, color=COLORS["accent"], mutation_scale=22))
+    ax.text(0.15, -1.65, r"$F_D = m g$  (weight)", color=COLORS["accent"], fontsize=12)
+    ax.set_xlim(-1.2, 3.2)
+    ax.set_ylim(-2.1, 2.6)
+    ax.set_aspect("equal")
+    return fig, ax
+
+
+def plot_finite_difference_slope(ax=None):
+    """Original figure: a finite difference approximates the derivative (Lecture 1)."""
+    fig, ax = _ax2d(ax, figsize=(6.0, 4.2))
+    v = lambda t: 6.3 * np.tanh(0.71 * t)
+    t0, t1 = 0.6, 2.0
+    tt = np.linspace(0, 2.8, 300)
+    ax.plot(tt, v(tt), color=COLORS["true"], lw=2.2, label="$v(t)$")
+    dv0 = 6.3 * 0.71 / np.cosh(0.71 * t0) ** 2
+    ax.plot(tt, v(t0) + dv0 * (tt - t0), color=COLORS["green"], lw=1.6,
+            label=r"true slope $dv/dt$ at $t_i$")
+    s = (v(t1) - v(t0)) / (t1 - t0)
+    ax.plot(tt, v(t0) + s * (tt - t0), color=COLORS["accent"], lw=1.6, ls="--",
+            label=r"approximate slope $\Delta v/\Delta t$")
+    ax.plot([t0, t1], [v(t0), v(t1)], "o", color="k")
+    ax.plot([t0, t1, t1], [v(t0), v(t0), v(t1)], color=COLORS["grey"], lw=1)
+    ax.text((t0 + t1) / 2, v(t0) - 0.45, r"$\Delta t = t_{i+1} - t_i$", ha="center")
+    ax.text(t1 + 0.05, (v(t0) + v(t1)) / 2, r"$\Delta v$", va="center")
+    ax.set_xlim(0, 2.8)
+    ax.set_ylim(0, 8)
+    ax.set_xticks([t0, t1], ["$t_i$", "$t_{i+1}$"])
+    ax.set_yticks([v(t0), v(t1)], ["$v(t_i)$", "$v(t_{i+1})$"])
+    ax.legend(loc="lower right")
+    return fig, ax
+
+
+def plot_euler_vs_exact(steps, m=80.0, b=20.0, g=10.0, t_end=6.0, ax=None):
+    """Euler solutions of the parachutist problem for several step sizes vs the exact one."""
+    from . import odes
+    fig, ax = _ax2d(ax, figsize=(6.4, 4.0))
+    tt = np.linspace(0, t_end, 400)
+    ax.plot(tt, odes.parachutist_exact(tt, m, b, g), color=COLORS["true"], lw=2.6, label="Analytical")
+    palette = [COLORS["gold"], COLORS["accent"], COLORS["green"], COLORS["purple"]]
+    for h, col in zip(np.atleast_1d(steps), palette):
+        t, v = odes.euler(odes.parachutist_rhs(m, b, g), 0.0, 0.0, float(h), t_end)
+        ax.plot(t, v, "o-" if len(t) < 40 else "-", color=col, ms=4, lw=1.6,
+                label=f"Euler, $\\Delta t$ = {h:g} s")
+    ax.set_xlabel("$t$ [s]")
+    ax.set_ylabel("$v$ [m/s]")
+    ax.legend(loc="lower right")
+    return fig, ax
+
+
+def plot_speedometer(value=48.5, ax=None):
+    """Original sketch of an analog speedometer scale (significant figures, Lecture 2)."""
+    fig, ax = _ax2d(ax, figsize=(6.2, 3.4))
+    ax.axis("off")
+    ax.grid(False)
+    vmin, vmax = 0, 120
+    ang = lambda v: np.pi * (1 - (v - vmin) / (vmax - vmin))
+    th = np.linspace(0, np.pi, 200)
+    ax.plot(np.cos(th), np.sin(th), color=COLORS["primary"], lw=3)
+    for v in range(0, 121, 5):
+        a = ang(v)
+        r0 = 0.86 if v % 20 == 0 else (0.91 if v % 10 == 0 else 0.94)
+        ax.plot([r0 * np.cos(a), np.cos(a)], [r0 * np.sin(a), np.sin(a)], color="k",
+                lw=1.6 if v % 20 == 0 else 0.9)
+        if v % 20 == 0:
+            ax.text(0.74 * np.cos(a), 0.74 * np.sin(a), str(v), ha="center", va="center", fontsize=11)
+    a = ang(value)
+    ax.plot([0, 0.97 * np.cos(a)], [0, 0.97 * np.sin(a)], color=COLORS["accent"], lw=3)
+    ax.add_patch(plt.Circle((0, 0), 0.05, color=COLORS["accent"]))
+    ax.text(0, -0.18, "km/h", ha="center", fontsize=11)
+    ax.set_xlim(-1.1, 1.1)
+    ax.set_ylim(-0.25, 1.1)
+    ax.set_aspect("equal")
+    return fig, ax
+
+
+def plot_accuracy_precision(seed=3):
+    """Original figure: accuracy vs precision illustrated by shots on targets (Lecture 2)."""
+    rng = np.random.default_rng(seed)
+    fig, axes = plt.subplots(2, 2, figsize=(6.4, 6.4))
+    cases = [("(a) inaccurate and imprecise", (0.9, 0.6), 0.55),
+             ("(b) accurate and imprecise", (0.0, 0.0), 0.55),
+             ("(c) inaccurate and precise", (-1.0, -0.8), 0.12),
+             ("(d) accurate and precise", (0.0, 0.0), 0.12)]
+    for ax, (title, c, s) in zip(axes.ravel(), cases):
+        for r in (0.4, 0.8, 1.2, 1.6):
+            ax.add_patch(plt.Circle((0, 0), r, fill=False, color=COLORS["grey"], lw=1))
+        pts = rng.normal(c, s, size=(14, 2))
+        ax.plot(pts[:, 0], pts[:, 1], "o", color=COLORS["accent"], ms=5)
+        ax.plot(0, 0, "+", color="k", ms=10)
+        ax.set_xlim(-1.8, 1.8)
+        ax.set_ylim(-1.8, 1.8)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, fontsize=11)
+    fig.text(0.5, 0.01, "→ increasing accuracy (left to right)", ha="center", fontsize=10)
+    fig.text(0.0, 0.5, "increasing precision (top to bottom) →", rotation=90, va="center", fontsize=10)
+    return fig
+
+
+def plot_taylor_approximations(expr, var, a, orders, xlim, ax=None, ylim=None):
+    """A function and its Taylor polynomials of several orders about ``a`` (Lecture 3)."""
+    import sympy as sp
+    from .accuracy import taylor_polynomial
+    fig, ax = _ax2d(ax)
+    xx = np.linspace(*xlim, 400)
+    ax.plot(xx, sp.lambdify(var, expr, "numpy")(xx) * np.ones_like(xx), color=COLORS["true"],
+            lw=2.4, label=f"${sp.latex(expr)}$")
+    palette = [COLORS["accent"], COLORS["gold"], COLORS["green"], COLORS["purple"], COLORS["primary"]]
+    for n, col in zip(orders, palette):
+        p = taylor_polynomial(expr, var, a, n)
+        ax.plot(xx, sp.lambdify(var, p, "numpy")(xx) * np.ones_like(xx), color=col, lw=1.6,
+                ls="--", label=f"order {n}")
+    ax.axvline(float(a), color=COLORS["grey"], lw=1, ls=":")
+    ax.set_xlim(*xlim)
+    if ylim:
+        ax.set_ylim(*ylim)
+    ax.set_xlabel(f"${sp.latex(var)}$")
+    ax.legend(loc="best", fontsize=9)
+    return fig, ax
+
+
+def plot_total_error(f, df, x, h_values=None, ax=None):
+    """Measured error of forward and centered differences vs step size (log–log).
+
+    Shows the truncation error (falling with h) and the round-off error (rising as h → 0):
+    the point of diminishing returns (Lecture 3).
+    """
+    from .accuracy import central_difference, forward_difference
+    fig, ax = _ax2d(ax, figsize=(6.4, 4.2))
+    h = np.logspace(-15, -0.5, 120) if h_values is None else np.asarray(h_values)
+    true = df(x)
+    ef = np.array([abs(forward_difference(f, x, hh) - true) for hh in h])
+    ec = np.array([abs(central_difference(f, x, hh) - true) for hh in h])
+    ax.loglog(h, np.where(ef > 0, ef, np.nan), "o", ms=3, color=COLORS["accent"],
+              label="forward difference, $O(h)$")
+    ax.loglog(h, np.where(ec > 0, ec, np.nan), "o", ms=3, color=COLORS["primary"],
+              label="centered difference, $O(h^2)$")
+    k = int(np.nanargmin(np.where(ec > 0, ec, np.nan)))
+    ax.annotate("point of diminishing returns", xy=(h[k], ec[k]), xytext=(1e-14, ec[k] * 1e-2),
+                arrowprops=dict(arrowstyle="->"), fontsize=10)
+    ax.set_ylim(ec[k] * 1e-3, None)
+    ax.set_xlabel("step size $h$")
+    ax.set_ylabel("absolute error of $f'(x)$")
+    ax.legend(loc="upper center")
+    return fig, ax
+
+
+def plot_bracket(f, xl, xu, ax=None, estimate=None, root=None, n=400, title=None):
+    """Bisection plot: function on [xl, xu], area below/above the axis shaded.
+
+    ``estimate`` draws an arrow at the current estimate x_r; ``root`` marks the
+    true root (blue dot) (Lecture 4).
+    """
+    fig, ax = _ax2d(ax, figsize=(8.0, 3.2))
+    xx = np.linspace(xl, xu, n)
+    yy = np.array([f(t) for t in xx])
+    ax.plot(xx, yy, color=COLORS["true"], lw=2)
+    ax.fill_between(xx, yy, 0, where=yy < 0, color=COLORS["accent"], alpha=0.45, interpolate=True)
+    ax.fill_between(xx, yy, 0, where=yy >= 0, color=COLORS["green"], alpha=0.45, interpolate=True)
+    ax.axhline(0, color="k", lw=0.9)
+    if root is not None and xl <= root <= xu:
+        ax.plot(root, 0, "o", color=COLORS["primary"], ms=9, zorder=5, label="root")
+    if estimate is not None:
+        lo, hi = float(yy.min()), float(yy.max())
+        start = 0.85 * hi if hi >= -lo else 0.85 * lo      # arrow from the side with more room
+        ax.annotate("", xy=(estimate, 0), xytext=(estimate, start),
+                    arrowprops=dict(arrowstyle="-|>", color="k", lw=1.8))
+        ax.text(estimate, start, f"  $x_r$ = {estimate:.6g}", ha="left", va="center", fontsize=12)
+    ax.set_xlim(xl, xu)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("$f(x)$")
+    if title:
+        ax.set_title(title)
+    return fig, ax
+
+
+def plot_error_history(true_errors=None, approx_errors=None, ax=None, logy=False,
+                       xlabel="Iteration", title=None):
+    """True vs approximate relative errors per iteration (absolute values, in %)."""
+    fig, ax = _ax2d(ax, figsize=(6.0, 3.8))
+    if true_errors is not None:
+        e = 100 * np.abs(np.asarray(true_errors, float))
+        ax.plot(np.arange(1, len(e) + 1), e, "o-", color=COLORS["primary"], label=r"true $|\varepsilon_t|$")
+    if approx_errors is not None:
+        e = 100 * np.abs(np.asarray(approx_errors, float))
+        ax.plot(np.arange(1, len(e) + 1), e, "s--", color=COLORS["accent"],
+                label=r"approximate $|\varepsilon_a|$")
+    if logy:
+        ax.set_yscale("log")
+    ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("relative error [%]")
+    ax.legend()
+    if title:
+        ax.set_title(title)
+    return fig, ax
+
+
+__all__ += ["plot_modeling_process", "plot_parachutist_forces", "plot_finite_difference_slope",
+            "plot_euler_vs_exact", "plot_speedometer", "plot_accuracy_precision",
+            "plot_taylor_approximations", "plot_total_error", "plot_bracket", "plot_error_history"]
+
+__lectures__ = {
+    **{n: [12] for n in ("evaluate_grid", "plot_surface", "plot_surface_path", "plot_contour_path",
+                         "plot_population", "plot_convergence", "plot_gradient_view",
+                         "plot_line_search", "plot_univariate_idea")},
+    **{n: [14] for n in ("plot_interpolants", "plot_lagrange_terms", "plot_unique_polynomials",
+                         "plot_linear_interp_geometry", "plot_divided_difference_diagram")},
+    "plot_modeling_process": [1], "plot_parachutist_forces": [1],
+    "plot_finite_difference_slope": [1], "plot_euler_vs_exact": [1, 2],
+    "plot_speedometer": [2], "plot_accuracy_precision": [2], "plot_taylor_approximations": [3],
+    "plot_total_error": [3], "plot_bracket": [4], "plot_error_history": [2, 4],
+}

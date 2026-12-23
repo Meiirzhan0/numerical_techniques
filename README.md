@@ -21,8 +21,12 @@ and hosted on GitHub Pages.
 ```
 course.yml                 ← single description of the course (lectures, links, instructor)
 numtech/                   ← shared library (pip package "numtech")
-  optimization.py            Lecture 1 algorithms
-  interpolation.py           Lecture 2 algorithms
+  odes.py                    Lecture 1  (Euler's method, parachutist model)
+  functional.py              Lecture 2  (nest, nest_list, nest_while_list)
+  accuracy.py                Lectures 2–3 (errors, series, Taylor, finite differences)
+  roots.py                   Lecture 4  (bisection; later: other root-finding methods)
+  optimization.py            Lecture 12 algorithms
+  interpolation.py           Lecture 14 algorithms
   symbolic.py                SymPy versions of the lecture formulas
   plotting.py, widgets.py    visualization / interactive demos (kept apart from the numerics)
   tools.py, exercises.py     no-code calculators, answer checking, hints, solutions

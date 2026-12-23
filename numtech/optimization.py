@@ -1,4 +1,4 @@
-r"""Multidimensional unconstrained optimization (Lecture 1, Chapra 8th ed. §14.1–14.2).
+r"""Multidimensional unconstrained optimization (Lecture 12, Chapra 8th ed. §14.1–14.2).
 
 All methods in this module **maximize** an objective function, exactly as in
 the lecture ("climbing a mountain").  To minimize :math:`f`, maximize
@@ -48,6 +48,8 @@ __all__ = [
     "steepest_ascent_step",
     "steepest_ascent",
 ]
+
+__lectures__ = {name: [12] for name in __all__}
 
 Objective = Callable[[np.ndarray], float]
 

@@ -27,6 +27,11 @@ __all__ = [
     "gradient", "line_function", "stationary_points",
 ]
 
+__lectures__ = {**{name: [14] for name in ("X", "F", "fdd", "x_brackets", "newton_poly",
+                                         "lagrange_L", "lagrange_poly", "error_estimate",
+                                         "data_rules", "data_from_function")},
+                **{name: [12] for name in ("gradient", "line_function", "stationary_points")}}
+
 x, h = sp.symbols("x h")
 f = sp.Function("f")
 

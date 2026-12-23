@@ -23,31 +23,77 @@ overview: >
   demonstrations let you explore the effect of every parameter – directly in your browser.
 
 parts:
-  - title: "Part 6 · Optimization"
+  - title: "Part 0 · Course Introduction"
     lectures:
       - number: 1
+        title: "Course Introduction: Mathematical Modeling and Euler's Method"
+        notebook: lectures/Lecture_01_Course_Introduction.ipynb
+        textbook: "§1.1"
+        summary: >
+          Course aims, organisation and resources; mathematical models; the falling
+          parachutist solved analytically and with Euler's method; accuracy vs. cost.
+        module: odes
+        test: lecture01
+        exercises: exercises/Exercises_Lecture_01_Course_Introduction.ipynb
+  - title: "Parts 1–2 · Programming Styles and Numerical Errors"
+    lectures:
+      - number: 2
+        title: "Programming Styles in Python, Basic Error Definitions"
+        notebook: lectures/Lecture_02_Programming_Styles_and_Error_Definitions.ipynb
+        textbook: "§3.3"
+        summary: >
+          Procedural vs. functional vs. vectorized code; map, zip, enumerate, nest; significant
+          figures, accuracy and precision; true and approximate errors; stopping criterion.
+        module: [functional, accuracy]
+        test: lecture02
+        exercises: exercises/Exercises_Lecture_02_Errors.ipynb
+      - number: 3
+        title: "Round-off and Truncation Errors, Taylor Series"
+        notebook: lectures/Lecture_03_Round-off_and_Truncation_Errors_Taylor_Series.ipynb
+        textbook: "§3.4, 4.1–4.2"
+        summary: >
+          Number representation and round-off; Taylor's theorem and series; truncation errors
+          of finite-difference derivatives; the total numerical error.
+        module: accuracy
+        test: lecture03
+        exercises: exercises/Exercises_Lecture_03_Taylor_Series.ipynb
+  - title: "Part 3 · Roots of Equations"
+    lectures:
+      - number: 4
+        title: "Root Finding: Bracketing Methods, Bisection"
+        notebook: lectures/Lecture_04_Root_Finding_Bisection_Method.ipynb
+        textbook: "§5.1–5.2"
+        summary: >
+          Roots of equations; graphical method; the bisection algorithm (procedural and functional
+          implementations); error bound and number of iterations.
+        module: roots
+        test: lecture04
+        exercises: exercises/Exercises_Lecture_04_Bisection.ipynb
+  - title: "Part 5 · Optimization"
+    lectures:
+      - number: 12
         title: Multidimensional Unconstrained Optimization
-        notebook: lectures/Lecture_01_Multidimensional_Unconstrained_Optimization.ipynb
+        notebook: lectures/Lecture_12_Multidimensional_Unconstrained_Optimization.ipynb
         textbook: "§14.1–14.2"
         summary: >
           Direct methods (random search, a simple genetic algorithm) and gradient methods
           (univariate search, the gradient, steepest ascent with a 1-D line search).
         module: optimization
-        test: lecture01
-        exercises: exercises/Exercises_Lecture_01_Optimization.ipynb
+        test: lecture12
+        exercises: exercises/Exercises_Lecture_12_Optimization.ipynb
         tool: tools/Optimization_Calculator.ipynb
-  - title: "Part 7 · Curve Fitting"
+  - title: "Part 6 · Curve Fitting"
     lectures:
-      - number: 2
+      - number: 14
         title: "Polynomial Interpolation: Newton and Lagrange Polynomials"
-        notebook: lectures/Lecture_02_Polynomial_Interpolation_Newton_and_Lagrange.ipynb
+        notebook: lectures/Lecture_14_Polynomial_Interpolation_Newton_and_Lagrange.ipynb
         textbook: "§18.1–18.2"
         summary: >
           Linear and quadratic interpolation, finite divided differences, Newton's
           divided-difference polynomial and its error estimate, Lagrange polynomials.
         module: interpolation
-        test: lecture02
-        exercises: exercises/Exercises_Lecture_02_Interpolation.ipynb
+        test: lecture14
+        exercises: exercises/Exercises_Lecture_14_Interpolation.ipynb
         tool: tools/Interpolation_Calculator.ipynb
 
 cross_topic:

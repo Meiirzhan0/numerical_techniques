@@ -1,16 +1,24 @@
 # Cumulative test – combines questions from several topic banks plus cross-topic questions.
 # `include` draws `count` random questions from another bank on every attempt.
 id: cumulative
-title: "Cumulative test – Optimization and Interpolation"
+title: "Cumulative test – whole course"
 lecture: null
-description: "Random selection from Lectures 1–2 plus questions that combine both topics."
-questions_per_attempt: 12
+description: "Random selection from all lecture tests plus questions that combine topics."
+questions_per_attempt: 15
 pass_mark: 0.7
 include:
   - bank: lecture01
-    count: 5
+    count: 1
   - bank: lecture02
-    count: 5
+    count: 2
+  - bank: lecture03
+    count: 2
+  - bank: lecture04
+    count: 2
+  - bank: lecture12
+    count: 3
+  - bank: lecture14
+    count: 3
 questions:
   - id: pump-workflow
     topic: cross-topic

@@ -35,9 +35,13 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-MODULES = ["optimization", "interpolation", "symbolic", "plotting", "widgets", "tools",
-           "exercises", "style", "errors"]
+MODULES = ["odes", "functional", "accuracy", "roots", "optimization", "interpolation",
+           "symbolic", "plotting", "widgets", "tools", "exercises", "style", "errors"]
 MODULE_BLURB = {
+    "odes": "Ordinary differential equations: Euler's method, the falling-parachutist model.",
+    "functional": "Functional-programming helpers: nest, nest_list, nest_while_list (Mathematica's Nest family).",
+    "accuracy": "Error definitions, stopping criterion, series and Taylor approximations, finite differences, number representation.",
+    "roots": "Roots of equations: bracketing methods (bisection, …) with iteration histories.",
     "optimization": "Multidimensional unconstrained optimization: random search, genetic algorithm, gradient, univariate search, steepest ascent.",
     "interpolation": "Linear/quadratic interpolation, divided differences, Newton and Lagrange polynomials, error estimates.",
     "symbolic": "SymPy versions of the lecture formulas (general Newton/Lagrange polynomials, divided differences, gradients).",
@@ -49,9 +53,9 @@ MODULE_BLURB = {
     "errors": "Exceptions and input validation shared by all modules.",
 }
 LECTURE_KEYWORDS = {
-    2: ("interp", "lagrange", "newton", "divided", "fdd", "x_brackets", "error_estimate", "data_",
+    14: ("interp", "lagrange", "newton", "divided", "fdd", "x_brackets", "error_estimate", "data_",
         "relative_error", "order_coeff", "quadratic", "monomial", "unique_polynomials", "basis", "X", "F"),
-    1: ("optim", "secant", "random", "genetic", "crossover", "mutate", "gradient", "univariate",
+    12: ("optim", "secant", "random", "genetic", "crossover", "mutate", "gradient", "univariate",
         "point_along", "line_function", "steepest", "surface", "population", "convergence",
         "line_search", "stationary", "path", "player", "viewer", "view_controls"),
 }
@@ -157,6 +161,11 @@ def stage_content(course, content: Path, stage: Path) -> None:
 
 # ----------------------------------------------------------------------------- pages
 
+def first_module(lec):
+    mods = lec.get("module", [])
+    return mods if isinstance(mods, str) else (mods[0] if mods else "")
+
+
 def lecture_card(lec, base=""):
     nb = lec["notebook"]
     return f'''
@@ -168,7 +177,7 @@ def lecture_card(lec, base=""):
     <a class="btn primary" href="{slideshow(nb, base)}" target="_blank" rel="noopener">▶ Slides</a>
     <a class="btn" href="{lab(nb, base)}" target="_blank" rel="noopener">Notebook</a>
     <a class="btn" href="{download(nb, base)}" download>⬇ .ipynb</a>
-    <a class="btn" href="{base}library.html#mod-{lec["module"]}">Functions</a>
+    <a class="btn" href="{base}library.html#mod-{first_module(lec)}">Functions</a>
     <a class="btn accent" href="{base}tests/quiz.html?bank={lec["test"]}">Test</a>
     <a class="btn accent" href="{classic(lec["exercises"], base)}" target="_blank" rel="noopener">Exercises</a>
   </div>
@@ -272,7 +281,8 @@ def page_exercises(course, out):
                   '<p>Basic calculations, engineering applications and an open investigation – with answer checking, hints and worked solutions.</p>'
                   f'<div class="actions"><a class="btn primary" href="{classic(lec["exercises"])}" target="_blank" rel="noopener">Open exercises</a>'
                   f'<a class="btn" href="{download(lec["exercises"])}" download>⬇ .ipynb</a>'
-                  f'<a class="btn" href="{classic(lec["tool"])}" target="_blank" rel="noopener">Calculator</a></div></div>')
+                  + (f'<a class="btn" href="{classic(lec["tool"])}" target="_blank" rel="noopener">Calculator</a>'
+                     if lec.get("tool") else "") + '</div></div>')
     ct = course["cross_topic"]["exercises"]
     cards += ('<div class="card"><span class="tag">Cross-topic</span><h3>Interpolation + Optimization</h3>'
               '<p>Engineering problems that require interpolating measured data and optimizing the result.</p>'
@@ -303,12 +313,20 @@ def page_quiz(course, out):
 
 # ----------------------------------------------------------------------------- library index
 
-def lecture_of(module: str, name: str, course) -> list[int]:
+def lecture_of(module: str, name: str, course, mod=None) -> list[int]:
+    """Lectures in which a function is used: the module's ``__lectures__`` map first,
+    then the lectures whose ``module`` entry in course.yml names the module."""
+    mapping = getattr(mod, "__lectures__", {}) if mod is not None else {}
+    if name in mapping:
+        return sorted(mapping[name])
+    found = []
     for lec in course["lectures"]:
-        if lec["module"] == module:
-            return [lec["number"]]
-    if module in ("errors", "style", "exercises"):
-        return []
+        mods = lec.get("module", [])
+        mods = [mods] if isinstance(mods, str) else mods
+        if module in mods:
+            found.append(lec["number"])
+    if found or module in ("errors", "style", "exercises"):
+        return found
     hits = [n for n, keys in LECTURE_KEYWORDS.items() if any(k.lower() in name.lower() for k in keys)]
     return sorted(set(hits))
 
@@ -352,7 +370,7 @@ def page_library(course, out):
                 sig = "(...)"
             lines, start = inspect.getsourcelines(obj)
             end = start + len(lines) - 1
-            lecs = lecture_of(mod_name, name, course)
+            lecs = lecture_of(mod_name, name, course, mod)
             lec_links = ", ".join(f'<a href="lectures.html#lecture-{n}">Lecture {n}</a>' for n in lecs) or "all lectures"
             items.append(f'''
 <div class="fn" id="{mod_name}.{name}" data-search="{mod_name} {name} {first.lower()}">
