@@ -1,10 +1,78 @@
 /* =====================================================================
-   Slideshow (RISE) additions – appended to course.css in the files
+   Slideshow (RISE) stylesheet – appended to course.css in the files
    rise.css that RISE loads next to every presented notebook.
+   Applies to the SLIDESHOW only; the notebook view keeps course.css.
+
+   ►  To change sizes for ALL lectures, edit the variables just below.
+      Use px values: % and em are measured from the slideshow's own
+      (very large) base size and give huge text.
    ===================================================================== */
+:root {
+  --nt-slide-text: 22px;        /* paragraphs, lists, inline formulas        */
+  --nt-slide-h1: 44px;          /* section-divider titles ("# ...")          */
+  --nt-slide-h2: 34px;          /* slide titles ("## ...")                   */
+  --nt-slide-h3: 26px;          /* headings inside a slide ("### ...")       */
+  --nt-slide-h4: 23px;          /* small headings ("#### ...")               */
+  --nt-slide-code: 18px;        /* code cells                                */
+  --nt-slide-output: 18px;      /* printed results                           */
+  --nt-slide-table: 21px;       /* tables (Markdown tables and result tables) */
+  --nt-slide-width: 1180px;     /* width of the centred content column       */
+  --nt-slide-figure: 56vh;      /* maximum height of a plot                  */
+}
+
+/* ---------- centred content column ------------------------------------ */
+.reveal .jp-Cell {
+  max-width: var(--nt-slide-width);
+  margin-left: auto !important; margin-right: auto !important;
+  padding: 0 !important;
+}
 .reveal .jp-Notebook-footer { display: none; }              /* "Click to add a cell" */
-.reveal .jp-OutputArea-output img { max-height: 62vh; }
-.reveal .nt-title { margin-top: 1em; }
+
+/* ---------- text and headings ----------------------------------------- */
+.reveal .jp-RenderedMarkdown { font-size: var(--nt-slide-text); line-height: 1.45; }
+.reveal .jp-RenderedMarkdown p, .reveal .jp-RenderedMarkdown li { font-size: var(--nt-slide-text); }
+.reveal .jp-RenderedMarkdown h1 { font-size: var(--nt-slide-h1); text-align: center; }
+.reveal .jp-RenderedMarkdown h2 { font-size: var(--nt-slide-h2); text-align: center; margin: 0 0 .5em;
+  border-bottom: 3px solid var(--nt-primary); padding-bottom: .2em; }
+.reveal .jp-RenderedMarkdown h3 { font-size: var(--nt-slide-h3); margin: .6em 0 .3em; }
+.reveal .jp-RenderedMarkdown h4 { font-size: var(--nt-slide-h4); margin: .5em 0 .25em; }
+.reveal .jp-RenderedMarkdown h1, .reveal .jp-RenderedMarkdown h2,
+.reveal .jp-RenderedMarkdown h3, .reveal .jp-RenderedMarkdown h4 { line-height: 1.2; }
+.reveal .jp-InternalAnchorLink { display: none !important; }     /* no "¶" after headings */
+
+/* ---------- code, outputs, prompts ------------------------------------ */
+.reveal .jp-InputPrompt, .reveal .jp-OutputPrompt,
+.reveal .jp-Collapser, .reveal .cm-gutters { display: none !important; }   /* no [12]: or line numbers */
+.reveal .jp-InputPlaceholder { display: none !important; }      /* code hidden on purpose (illustrations) */
+.reveal .cm-editor, .reveal .cm-content { font-size: var(--nt-slide-code) !important; }
+.reveal .jp-OutputArea-output pre { font-size: var(--nt-slide-output); line-height: 1.35; }
+.reveal .jp-OutputArea-output { text-align: left; }
+.reveal .jp-OutputArea-output img {
+  display: block; margin: 0 auto; max-height: var(--nt-slide-figure); max-width: 100%; height: auto;
+}
+.reveal .jp-RenderedImage, .reveal .jp-RenderedLatex { text-align: center; }
+.reveal .jp-RenderedLatex mjx-container { font-size: 120% !important; }
+
+/* ---------- tables (Markdown tables and HTML result tables) ----------- */
+.reveal .jp-RenderedMarkdown table, .reveal .jp-RenderedHTMLCommon table {
+  font-size: var(--nt-slide-table); margin: .4em auto !important;
+}
+.reveal .jp-RenderedHTMLCommon th, .reveal .jp-RenderedHTMLCommon td { font-size: var(--nt-slide-table); }
+/* per-table override: wrap a Markdown table in <div class="nt-table-large"> … </div> */
+.reveal .nt-table-small table, .reveal .nt-table-small th, .reveal .nt-table-small td { font-size: calc(var(--nt-slide-table) * .85) !important; }
+.reveal .nt-table-large table, .reveal .nt-table-large th, .reveal .nt-table-large td { font-size: calc(var(--nt-slide-table) * 1.2) !important; }
+
+/* ---------- widgets ---------------------------------------------------- */
+.reveal .jupyter-widgets, .reveal .widget-label, .reveal .widget-readout { font-size: 18px; }
+.reveal .jp-OutputArea-output .jupyter-widgets { margin-left: auto; margin-right: auto; }
+
+/* ---------- title / section / thank-you boxes -------------------------- */
+.reveal .nt-title { margin: .4em auto; }
+.reveal .nt-title h1 { font-size: var(--nt-slide-h1); border: none; }
+.reveal .nt-title h2 { font-size: calc(var(--nt-slide-h2) * .85); border: none; }
+.reveal .nt-center { text-align: center; }
+
+/* ---------- navigation, slide number, autorun badge -------------------- */
 .reveal .controls .navigate-up,
 .reveal .controls .navigate-down { display: none !important; }   /* only ‹ › arrows */
 /* slide number: bottom-left, in the course colours (!important beats the RISE theme) */
@@ -15,7 +83,11 @@
   padding: 4px 10px !important; border-radius: 6px; text-align: center;
 }
 .reveal .slide-number a, .reveal .slide-number span { color: white !important; }
-/* slide text size – applies to every lecture */
-.reveal .jp-RenderedMarkdown { font-size: 24px; }      /* text, lists, formulas (normal: 14px) */
-.reveal .cm-editor { font-size: 15px; }                /* code cells */
-.reveal .jp-OutputArea-output pre { font-size: 15px; } /* printed results */
+/* status badge shown while the slideshow runs the code (autorun) */
+.nt-autorun-status {
+  position: fixed; top: 10px; right: 14px; z-index: 1000;
+  background: var(--nt-gold, #edae49); color: #1d232b;
+  font-family: var(--nt-font, sans-serif); font-size: 15px;
+  padding: 5px 12px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.nt-autorun-status.nt-autorun-done { background: var(--nt-green, #2a9d8f); color: white; }
