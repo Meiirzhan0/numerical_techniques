@@ -244,7 +244,7 @@ def back_substitution(U, d):
 
 
 def forward_substitution(L, b):
-    r"""Solve a lower-triangular system :math:`[L]\{D\} = \{B\}` (Eq. 10.8).
+    r"""Solve a lower-triangular system :math:`[L]\{D\} = \{B\}`.
 
     Examples
     --------
@@ -409,7 +409,7 @@ def inverse_lu(A):
 
 
 def row_sum_norm(A) -> float:
-    r"""Row-sum (uniform) norm :math:`\|A\|_\infty = \max_i \sum_j |a_{ij}|` (Eq. 10.11).
+    r"""Row-sum (uniform) norm :math:`\|A\|_\infty = \max_i \sum_j |a_{ij}|`.
 
     Examples
     --------
@@ -435,7 +435,7 @@ def scale_rows(A):
 
 
 def condition_number(A, scaled: bool = True) -> float:
-    r"""Condition number :math:`\mathrm{Cond}[A] = \|A\|\cdot\|A^{-1}\|` with the row-sum norm (Eq. 10.12).
+    r"""Condition number :math:`\mathrm{Cond}[A] = \|A\|\cdot\|A^{-1}\|` with the row-sum norm.
 
     With ``scaled=True`` the rows are first scaled so that their largest element is 1.
 

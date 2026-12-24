@@ -28,7 +28,7 @@ from . import errors, interpolation, optimization  # noqa: F401  (light, always 
 from . import accuracy, odes, roots  # noqa: F401
 from . import fourier, integration, linalg, regression, splines  # noqa: F401
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 #: Lecture in which each module is introduced (used by the function index).
 LECTURES = {

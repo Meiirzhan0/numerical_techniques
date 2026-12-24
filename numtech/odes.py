@@ -1,7 +1,7 @@
 r"""Ordinary differential equations (Lectures 1, 13, 22, 23).
 
 Euler's method and the falling parachutist (Lecture 1); Runge–Kutta methods
-defined by their coefficients :math:`a_i, p_i, q_{ij}` (Chapra Eq. 25.28),
+defined by their coefficients :math:`a_i, p_i, q_{ij}` (general Runge–Kutta form),
 step-halving error estimates and adaptive step-size control (Lectures 22–23);
 systems of ODEs (vector ``y``) and a projectile with quadratic drag (Lecture 13).
 
@@ -93,7 +93,7 @@ def terminal_velocity(m: float, b: float, g: float = 9.81) -> float:
 # ---------------------------------------------------------------------------
 
 #: Coefficients of explicit RK methods: ``a`` (weights), ``p`` (nodes p_1..p_{n-1}),
-#: ``q`` (rows q_{k,1..k}), see Chapra Eq. (25.28):
+#: ``q`` (rows q_{k,1..k}), general Runge–Kutta form:
 #: :math:`y_{i+1} = y_i + h\sum a_j k_j`, :math:`k_1 = f(x_i, y_i)`,
 #: :math:`k_{j+1} = f(x_i + p_j h,\; y_i + h\sum_{l\le j} q_{jl}k_l)`.
 RK_METHODS = {
@@ -117,7 +117,7 @@ def _method(method):
 
 
 def rk_step(f, x: float, y, h: float, method="rk4"):
-    r"""One Runge–Kutta step :math:`y_{i+1} = y_i + \phi(x_i, y_i, h)\,h` (Eq. 25.1).
+    r"""One Runge–Kutta step :math:`y_{i+1} = y_i + \phi(x_i, y_i, h)\,h`.
 
     ``y`` may be a number or a vector (system of ODEs); ``f(x, y)`` returns the slope(s).
     ``method`` is a name from :data:`RK_METHODS` or a dict with ``a``, ``p``, ``q``.

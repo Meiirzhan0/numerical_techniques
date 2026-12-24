@@ -85,13 +85,13 @@ def sum_sq_total(y) -> float:
 
 
 def sum_sq_residuals(y, y_model) -> float:
-    r""":math:`S_r = \sum (y_i - \hat y_i)^2` (Eq. 17.8)."""
+    r""":math:`S_r = \sum (y_i - \hat y_i)^2`."""
     y, ym = np.asarray(y, dtype=float), np.asarray(y_model, dtype=float)
     return float(np.sum((y - ym) ** 2))
 
 
 def r_squared(y, y_model) -> float:
-    r"""Coefficient of determination :math:`r^2 = (S_t - S_r)/S_t` (Eq. 17.10).
+    r"""Coefficient of determination :math:`r^2 = (S_t - S_r)/S_t`.
 
     Examples
     --------
@@ -107,7 +107,7 @@ def r_squared(y, y_model) -> float:
 
 
 def standard_error(y, y_model, n_params: int = 2) -> float:
-    r"""Standard error of the estimate :math:`s_{y/x} = \sqrt{S_r/(n - p)}` (Eqs. 17.9, 17.20)."""
+    r"""Standard error of the estimate :math:`s_{y/x} = \sqrt{S_r/(n - p)}`."""
     n = len(y)
     if n <= n_params:
         raise InputError("more data points than parameters are needed")
@@ -119,7 +119,7 @@ def standard_error(y, y_model, n_params: int = 2) -> float:
 # ---------------------------------------------------------------------------
 
 def linear_regression(x, y):
-    r"""Least-squares straight line :math:`y = a_0 + a_1 x` (Eqs. 17.6–17.7).
+    r"""Least-squares straight line :math:`y = a_0 + a_1 x`.
 
     .. math:: a_1 = \frac{n\sum x_iy_i - \sum x_i\sum y_i}{n\sum x_i^2 - (\sum x_i)^2},\qquad a_0 = \bar y - a_1\bar x
 
@@ -226,7 +226,7 @@ def least_squares(model, coeffs, variables, data, guess=None) -> dict:
 
 def polynomial_regression(x, y, m: int):
     r"""Coefficients :math:`a_0, \dots, a_m` of the least-squares polynomial of order ``m``,
-    from the normal equations :math:`[Z^TZ]\{a\} = [Z^T]\{y\}` (Eq. 17.19).
+    from the normal equations :math:`[Z^TZ]\{a\} = [Z^T]\{y\}`.
 
     Examples
     --------
@@ -241,7 +241,7 @@ def polynomial_regression(x, y, m: int):
 
 
 def multiple_linear_regression(X, y):
-    r"""Coefficients :math:`a_0, a_1, \dots` of :math:`y = a_0 + a_1x_1 + a_2x_2 + \dots` (Eq. 17.22).
+    r"""Coefficients :math:`a_0, a_1, \dots` of :math:`y = a_0 + a_1x_1 + a_2x_2 + \dots`.
 
     ``X`` has one column per independent variable.
 

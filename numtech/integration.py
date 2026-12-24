@@ -45,7 +45,7 @@ def _f(f, x):
 # ---------------------------------------------------------------------------
 
 def trapezoid_single(f, a: float, b: float) -> float:
-    r"""Single trapezoidal rule :math:`I \approx (b - a)\dfrac{f(a) + f(b)}{2}` (Eq. 21.3).
+    r"""Single trapezoidal rule :math:`I \approx (b - a)\dfrac{f(a) + f(b)}{2}`.
 
     Examples
     --------
@@ -57,7 +57,7 @@ def trapezoid_single(f, a: float, b: float) -> float:
 
 
 def trapezoid(f, a: float, b: float, n: int) -> float:
-    r"""Multiple-application trapezoidal rule with ``n`` equal segments (Eq. 21.9):
+    r"""Multiple-application trapezoidal rule with ``n`` equal segments:
 
     .. math:: I \approx (b - a)\frac{f(x_0) + 2\sum_{i=1}^{n-1}f(x_i) + f(x_n)}{2n}
 
@@ -72,7 +72,7 @@ def trapezoid(f, a: float, b: float, n: int) -> float:
 
 
 def simpson13_single(f, a: float, b: float) -> float:
-    r"""Single Simpson's 1/3 rule :math:`I \approx (b - a)\dfrac{f(x_0) + 4f(x_1) + f(x_2)}{6}` (Eq. 21.15).
+    r"""Single Simpson's 1/3 rule :math:`I \approx (b - a)\dfrac{f(x_0) + 4f(x_1) + f(x_2)}{6}`.
 
     Examples
     --------
@@ -84,7 +84,7 @@ def simpson13_single(f, a: float, b: float) -> float:
 
 
 def simpson13(f, a: float, b: float, n: int) -> float:
-    r"""Multiple-application Simpson's 1/3 rule, ``n`` even (Eq. 21.18):
+    r"""Multiple-application Simpson's 1/3 rule, ``n`` even:
 
     .. math:: I \approx (b - a)\frac{f(x_0) + 4\sum_{odd}f(x_i) + 2\sum_{even}f(x_j) + f(x_n)}{3n}
 
@@ -101,7 +101,7 @@ def simpson13(f, a: float, b: float, n: int) -> float:
 
 
 def simpson38_single(f, a: float, b: float) -> float:
-    r"""Simpson's 3/8 rule :math:`I \approx (b - a)\dfrac{f(x_0) + 3f(x_1) + 3f(x_2) + f(x_3)}{8}` (Eq. 21.20).
+    r"""Simpson's 3/8 rule :math:`I \approx (b - a)\dfrac{f(x_0) + 3f(x_1) + 3f(x_2) + f(x_3)}{8}`.
 
     Examples
     --------
@@ -135,7 +135,7 @@ def equal_segments(f, a: float, b: float, n: int) -> float:
 
 
 def trapezoid_unequal(x, y) -> float:
-    r"""Trapezoidal rule for unequal segments :math:`\sum h_i\,(f_{i-1} + f_i)/2` (Eq. 21.22).
+    r"""Trapezoidal rule for unequal segments :math:`\sum h_i\,(f_{i-1} + f_i)/2`.
 
     ``y`` may be an array of values or a function.
 
@@ -186,8 +186,8 @@ def richardson(estimate_h: float, estimate_h2: float, order: int = 2) -> float:
     r"""Richardson extrapolation for two estimates with steps :math:`h` and :math:`h/2` and error
     :math:`O(h^{order})`: :math:`\dfrac{2^{order}I(h/2) - I(h)}{2^{order} - 1}`.
 
-    ``order=2`` gives Eq. (22.5) :math:`\tfrac43I_m - \tfrac13I_l` (also Eq. 23.8 for derivatives),
-    ``order=4`` gives Eq. (22.6) :math:`\tfrac{16}{15}I_m - \tfrac1{15}I_l`.
+    ``order=2`` gives :math:`\tfrac43I_m - \tfrac13I_l` (also used for derivatives),
+    ``order=4`` gives :math:`\tfrac{16}{15}I_m - \tfrac1{15}I_l`.
 
     Examples
     --------

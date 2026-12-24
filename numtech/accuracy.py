@@ -37,16 +37,16 @@ __lectures__ = {
 
 
 # ---------------------------------------------------------------------------
-# error definitions (Chapra Eqs. 3.2–3.7)
+# error definitions
 # ---------------------------------------------------------------------------
 
 def true_error(true_value: float, approx: float) -> float:
-    r"""True error :math:`E_t = \text{true value} - \text{approximation}` (Eq. 3.2)."""
+    r"""True error :math:`E_t = \text{true value} - \text{approximation}`."""
     return true_value - approx
 
 
 def true_relative_error(true_value: float, approx: float) -> float:
-    r"""True fractional relative error :math:`\varepsilon_t = E_t / \text{true value}` (Eq. 3.3).
+    r"""True fractional relative error :math:`\varepsilon_t = E_t / \text{true value}`.
 
     Examples
     --------
@@ -59,7 +59,7 @@ def true_relative_error(true_value: float, approx: float) -> float:
 
 
 def approx_relative_error(previous: float, current: float) -> float:
-    r"""Approximate relative error :math:`\varepsilon_a = (\text{current} - \text{previous})/\text{current}` (Eq. 3.5).
+    r"""Approximate relative error :math:`\varepsilon_a = (\text{current} - \text{previous})/\text{current}`.
 
     Examples
     --------
@@ -72,7 +72,7 @@ def approx_relative_error(previous: float, current: float) -> float:
 
 
 def stopping_criterion(n_sig_figs: int) -> float:
-    r"""Scarborough criterion :math:`\varepsilon_s = 0.5\times10^{2-n}\,\%` (Eq. 3.7), as a fraction.
+    r"""Scarborough criterion :math:`\varepsilon_s = 0.5\times10^{2-n}\,\%`, as a fraction.
 
     If :math:`|\varepsilon_a| < \varepsilon_s` the result is correct to at least
     ``n`` significant figures.

@@ -728,7 +728,7 @@ def golden_section(f: Callable[[float], float], xl: float, xu: float, es: float 
 
 
 def newton_opt_step(df: Callable[[float], float], d2f: Callable[[float], float], x: float) -> float:
-    r"""Newton's method for an optimum: :math:`x_{i+1} = x_i - f'(x_i)/f''(x_i)` (Eq. 13.8).
+    r"""Newton's method for an optimum: :math:`x_{i+1} = x_i - f'(x_i)/f''(x_i)`.
 
     Examples
     --------

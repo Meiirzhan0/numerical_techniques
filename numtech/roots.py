@@ -249,7 +249,7 @@ def bisection_step_fewer_calls(f: Callable[[float], float], state):
 def false_position_step(f: Callable[[float], float], state):
     r"""One false-position iteration with one function evaluation.
 
-    ``state = (f_l, x_l, x_r, x_u, f_u)``; the new estimate is Eq. (5.7)
+    ``state = (f_l, x_l, x_r, x_u, f_u)``; the new estimate is the false-position formula
 
     .. math:: x_r = x_u - \frac{f(x_u)(x_l - x_u)}{f(x_l) - f(x_u)}
 
@@ -359,7 +359,7 @@ def _iterate(step, x0, es, max_iter, raise_on_failure, estimate=lambda s: s):
 
 def fixed_point(g: Callable[[float], float], x0: float, es: float = 1e-6, max_iter: int = 100,
                 raise_on_failure: bool = False) -> RootResult:
-    r"""Simple fixed-point iteration :math:`x_{i+1} = g(x_i)` (Eq. 6.2).
+    r"""Simple fixed-point iteration :math:`x_{i+1} = g(x_i)`.
 
     Converges (linearly) if :math:`|g'(x)| < 1` near the root.
 
@@ -376,7 +376,7 @@ def fixed_point(g: Callable[[float], float], x0: float, es: float = 1e-6, max_it
 
 
 def newton_step(f: Callable[[float], float], df: Callable[[float], float], x: float) -> float:
-    r"""Newton–Raphson step :math:`x_{i+1} = x_i - f(x_i)/f'(x_i)` (Eq. 6.6).
+    r"""Newton–Raphson step :math:`x_{i+1} = x_i - f(x_i)/f'(x_i)`.
 
     Examples
     --------
@@ -405,7 +405,7 @@ def newton_raphson(f, df, x0: float, es: float = 1e-10, max_iter: int = 50,
 
 
 def secant_step(f: Callable[[float], float], pair):
-    r"""Secant step on the pair :math:`(x_{i-1}, x_i)` → :math:`(x_i, x_{i+1})` (Eq. 6.7).
+    r"""Secant step on the pair :math:`(x_{i-1}, x_i)` → :math:`(x_i, x_{i+1})`.
 
     Examples
     --------
@@ -428,7 +428,7 @@ def secant(f, x_prev: float, x0: float, es: float = 1e-10, max_iter: int = 50,
 
 
 def modified_secant_step(f: Callable[[float], float], x: float, delta: float = 0.01) -> float:
-    r"""Modified secant step :math:`x_{i+1} = x_i - \dfrac{\delta x_i f(x_i)}{f(x_i + \delta x_i) - f(x_i)}` (Eq. 6.8).
+    r"""Modified secant step :math:`x_{i+1} = x_i - \dfrac{\delta x_i f(x_i)}{f(x_i + \delta x_i) - f(x_i)}`.
 
     Examples
     --------
@@ -453,7 +453,7 @@ def modified_secant(f, x0: float, delta: float = 0.01, es: float = 1e-10, max_it
 
 
 def modified_newton_step(f, df, d2f, x: float) -> float:
-    r"""Modified Newton–Raphson step for multiple roots (Eq. 6.16):
+    r"""Modified Newton–Raphson step for multiple roots:
 
     .. math:: x_{i+1} = x_i - \frac{f(x_i)f'(x_i)}{[f'(x_i)]^2 - f(x_i)f''(x_i)}
 
@@ -484,7 +484,7 @@ def newton_system_step(F, J, x):
 
     solve :math:`J(\mathbf x_i)\,\Delta\mathbf x = -\mathbf f(\mathbf x_i)`,
     :math:`\mathbf x_{i+1} = \mathbf x_i + \Delta\mathbf x`. For two equations this is
-    Eq. (6.24) (Cramer's rule).
+    Cramer's rule.
 
     Examples
     --------

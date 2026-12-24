@@ -30,7 +30,7 @@ __lectures__.update({"fourier_coefficients": [18, 19], "line_spectra": [18, 19]}
 
 def sinusoid_coefficients(t, y, omega0: float):
     r"""Least-squares :math:`A_0, A_1, B_1` of :math:`y = A_0 + A_1\cos\omega_0t + B_1\sin\omega_0t`
-    for **equally spaced** data covering whole periods (Eqs. 19.14–19.16):
+    for **equally spaced** data covering whole periods:
 
     .. math:: A_0 = \frac{\sum y}{N},\quad A_1 = \frac2N\sum y\cos\omega_0t,\quad B_1 = \frac2N\sum y\sin\omega_0t
 
@@ -69,7 +69,7 @@ def _integrate(values, h):
 
 
 def fourier_coefficients(f, n_terms: int, T: float, t0: float = 0.0, n_points: int = 4001):
-    r"""Coefficients of the Fourier series of a ``T``-periodic function (Eqs. 19.18–19.20):
+    r"""Coefficients of the Fourier series of a ``T``-periodic function:
 
     .. math:: a_0 = \frac1T\int_0^T f\,dt,\quad a_k = \frac2T\int_0^T f\cos(k\omega_0t)\,dt,\quad
               b_k = \frac2T\int_0^T f\sin(k\omega_0t)\,dt
@@ -97,7 +97,7 @@ def fourier_coefficients(f, n_terms: int, T: float, t0: float = 0.0, n_points: i
 
 
 def fourier_coefficients_complex(f, n_terms: int, T: float, n_points: int = 4001):
-    r"""Complex coefficients :math:`\tilde c_k = \frac1T\int_{-T/2}^{T/2} f(t)e^{-ik\omega_0t}dt`, k = 1…n (Eq. 19.22)."""
+    r"""Complex coefficients :math:`\tilde c_k = \frac1T\int_{-T/2}^{T/2} f(t)e^{-ik\omega_0t}dt`, k = 1…n."""
     if n_points % 2 == 0:
         n_points += 1
     t = np.linspace(-T / 2, T / 2, n_points)
@@ -155,7 +155,7 @@ def dft_frequencies(n_samples: int, dt: float):
 
 
 def dft(samples):
-    r"""Naive discrete Fourier transform, rescaled by :math:`2/N` (Eq. 19.27):
+    r"""Naive discrete Fourier transform, rescaled by :math:`2/N`:
     :math:`F_k = \frac2N\sum_{n=0}^{N-1} f_n e^{-ik\omega_0 n}`, :math:`\omega_0 = 2\pi/N`.
 
     :math:`O(N^2)` operations – compare with :func:`numpy.fft.fft` (FFT, :math:`O(N\log N)`).

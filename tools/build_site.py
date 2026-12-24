@@ -182,7 +182,7 @@ def lecture_card(lec, base=""):
     <a class="btn primary" href="{slideshow(nb, base)}" target="_blank" rel="noopener">▶ Slides</a>
     <a class="btn" href="{lab(nb, base)}" target="_blank" rel="noopener">Notebook</a>
     <a class="btn" href="{download(nb, base)}" download>⬇ .ipynb</a>
-    <a class="btn" href="{base}library.html#mod-{first_module(lec)}">Functions</a>
+    <a class="btn" href="{base}library.html#topic-{topic_of([lec["number"]])}">Functions</a>
     <a class="btn accent" href="{base}tests/quiz.html?bank={lec["test"]}">Test</a>
     <a class="btn accent" href="{classic(lec["exercises"], base)}" target="_blank" rel="noopener">Exercises</a>
   </div>
@@ -331,6 +331,28 @@ def lecture_of(module: str, name: str, course, mod=None) -> list[int]:
     return sorted(set(hits))
 
 
+# Course topics used as the categories of the function index (lectures -> topic).
+TOPICS = [
+    ("errors", "Numerical errors", "Error definitions, round-off and truncation errors, Taylor series, finite differences.", {2, 3}),
+    ("roots", "Roots of equations", "Bracketing and open methods, multiple roots, nonlinear systems.", {4, 5, 6, 7}),
+    ("linear", "Linear algebraic equations", "Iterative methods, Gauss elimination, pivoting, LU decomposition, condition.", {8, 9, 10}),
+    ("optimization", "Optimization", "One-dimensional, multidimensional and constrained optimization.", {11, 12, 13}),
+    ("curve-fitting", "Curve fitting", "Statistics, regression, interpolation, splines, Fourier analysis.", {14, 15, 16, 17, 18, 19}),
+    ("integration", "Numerical differentiation and integration", "Newton–Cotes formulas, Richardson extrapolation, difference formulas.", {20, 21}),
+    ("odes", "Ordinary differential equations", "Euler's method and Runge–Kutta methods, adaptive step size, systems.", {1, 22, 23}),
+    ("utilities", "Course utilities", "Styling, exercises and checking answers, input parsing – used in all lectures.", set()),
+]
+
+
+def topic_of(lectures):
+    """The topic of a function = the topic of the first lecture that uses it."""
+    for lec in sorted(lectures):
+        for key, *_rest, lecs in TOPICS:
+            if lec in lecs:
+                return key
+    return "utilities"
+
+
 def page_library(course, out):
     from pygments import highlight
     from pygments.formatters import HtmlFormatter
@@ -339,22 +361,24 @@ def page_library(course, out):
     src_dir = out / "library" / "src"
     src_dir.mkdir(parents=True, exist_ok=True)
     fmt_css = HtmlFormatter(style="friendly").get_style_defs(".highlight")
-    sections, nav = [], []
+    by_topic = {key: [] for key, *_ in TOPICS}
+    module_links = []
     count = 0
-    for mod_name in MODULES:
+    for mod_index, mod_name in enumerate(MODULES):
         mod = importlib.import_module(f"numtech.{mod_name}")
         code = Path(inspect.getsourcefile(mod)).read_text(encoding="utf-8")
         formatter = HtmlFormatter(linenos="table", anchorlinenos=True, lineanchors="L", style="friendly")
         src_html = highlight(code, PythonLexer(), formatter)
         render(course, out, f"library/src/{mod_name}.html", f"numtech/{mod_name}.py",
-               f'<h1><code>numtech/{mod_name}.py</code></h1><p><a href="../../library.html#mod-{mod_name}">← function index</a> · '
+               f'<h1><code>numtech/{mod_name}.py</code></h1><p><a href="../../library.html">← function index</a> · '
                f'<a href="{course["repo_url"]}/blob/{course["branch"]}/numtech/{mod_name}.py">on GitHub</a> · '
-               f'<a href="{mod_name}.py" download>download</a></p><style>{fmt_css} .highlight pre{{margin:0}} '
+               f'<a href="{mod_name}.py" download>download</a></p><p>{MODULE_BLURB[mod_name]}</p>'
+               f'<style>{fmt_css} .highlight pre{{margin:0}} '
                f'td.linenos{{color:#999;user-select:none}} td.linenos a{{color:#999;text-decoration:none}}</style>{src_html}',
                base="../../")
         shutil.copy(inspect.getsourcefile(mod), src_dir / f"{mod_name}.py")
-        items = []
-        for name in getattr(mod, "__all__", []):
+        module_links.append(f'<a href="library/src/{mod_name}.html"><code>{mod_name}</code></a>')
+        for pos, name in enumerate(getattr(mod, "__all__", [])):
             obj = getattr(mod, name)
             if not (inspect.isfunction(obj) or inspect.isclass(obj)) or \
                     getattr(obj, "__module__", "") != mod.__name__:
@@ -371,33 +395,39 @@ def page_library(course, out):
             lines, start = inspect.getsourcelines(obj)
             end = start + len(lines) - 1
             lecs = lecture_of(mod_name, name, course, mod)
+            topic = topic_of(lecs)
             lec_links = ", ".join(f'<a href="lectures.html#lecture-{n}">Lecture {n}</a>' for n in lecs) or "all lectures"
-            items.append(f'''
+            item = f'''
 <div class="fn" id="{mod_name}.{name}" data-search="{mod_name} {name} {first.lower()}">
   <div class="sig">{"class " if inspect.isclass(obj) else ""}{mod_name}.{name}{html.escape(sig)}</div>
   <div>{first}</div>
-  <div class="links muted">Used in: {lec_links} ·
+  <div class="links muted">Used in: {lec_links} · module <code>numtech.{mod_name}</code> ·
      <a href="library/src/{mod_name}.html#L-{start}">source (line {start})</a> ·
      <a href="{course["repo_url"]}/blob/{course["branch"]}/numtech/{mod_name}.py#L{start}-L{end}">GitHub</a></div>
   <details><summary>Documentation</summary><pre>{html.escape(doc)}</pre></details>
-</div>''')
-        nav.append(f'<a class="btn" href="#mod-{mod_name}">{mod_name}</a>')
-        sections.append(f'<section class="module" id="mod-{mod_name}"><h2><code>numtech.{mod_name}</code></h2>'
-                        f'<p>{MODULE_BLURB[mod_name]} <a href="library/src/{mod_name}.html">View source</a></p>{"".join(items)}</section>')
+</div>'''
+            by_topic[topic].append(((min(lecs) if lecs else 99), mod_index, pos, item))
+    sections, nav = [], []
+    for key, title, blurb, _lecs in TOPICS:
+        items = [it[-1] for it in sorted(by_topic[key])]
+        if not items:
+            continue
+        nav.append(f'<a class="btn" href="#topic-{key}">{title}</a>')
+        sections.append(f'<section class="module" id="topic-{key}"><h2>{title}</h2>'
+                        f'<p>{blurb} <span class="muted">({len(items)} functions)</span></p>{"".join(items)}</section>')
     content = f'''
 <h1>Shared function library <code>numtech</code></h1>
-<p>All numerical algorithms of the course in one documented, version-controlled Python package. The algorithms are
-written out step by step (no black-box solvers) and are used by the lectures, tests and exercises. Numerical modules
-(<code>optimization</code>, <code>interpolation</code>, <code>symbolic</code>) are separate from visualization and
-user-interface code (<code>plotting</code>, <code>widgets</code>, <code>tools</code>).</p>
+<p>All numerical algorithms of the course in one documented, version-controlled Python package, grouped below by
+course topic. The algorithms are written out step by step and are used by the lectures, tests and exercises.
+Each entry shows the Python module it lives in (e.g. <code>roots.bisection</code> is used as
+<code>from numtech import roots</code> and then <code>roots.bisection(...)</code>).</p>
 <div class="callout">In the online lab the library is installed by the first cell of every notebook
 (<code>await piplite.install("numtech")</code>). Locally: <code>pip install numtech-*.whl</code> from
-<a href="downloads/">downloads</a>, or <code>pip install -e .</code> in a clone of the repository.
-Then <code>from numtech import optimization, interpolation</code>.</div>
+<a href="downloads/">downloads</a>, or <code>pip install -e .</code> in a clone of the repository.</div>
 <p><input id="fn-filter" placeholder="Filter functions… (e.g. gradient, lagrange)" oninput="
   const q=this.value.toLowerCase();document.querySelectorAll('.fn').forEach(e=>e.style.display=e.dataset.search.includes(q)?'':'none')"></p>
 <div class="module-nav">{"".join(nav)}</div>
-<p class="muted">{count} documented functions and classes.</p>
+<p class="muted">{count} documented functions and classes. Source code by module: {" · ".join(module_links)}.</p>
 {"".join(sections)}'''
     render(course, out, "library.html", "Function library", content)
 
