@@ -35,12 +35,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-MODULES = ["odes", "functional", "accuracy", "roots", "linalg", "optimization", "regression", "interpolation",
+MODULES = ["odes", "accuracy", "roots", "linalg", "optimization", "regression", "interpolation",
            "splines", "fourier", "integration", "symbolic", "plotting", "widgets", "tools", "exercises", "style",
            "errors"]
 MODULE_BLURB = {
     "odes": "Ordinary differential equations: Euler's method, Runge–Kutta methods (general form, RK2, RK4), step halving, adaptive step control, systems.",
-    "functional": "Functional-programming helpers: nest, nest_list, nest_while_list (Mathematica's Nest family).",
     "accuracy": "Error definitions, stopping criterion, series and Taylor approximations, finite differences, number representation.",
     "roots": "Roots of equations: bisection, false position (modified), fixed-point iteration, Newton–Raphson, secant methods, multiple roots, Newton's method for nonlinear systems.",
     "linalg": "Linear algebraic systems: row operations, Jacobi and Gauss–Seidel iteration, naive and pivoting Gauss elimination, Gauss–Jordan, LU decomposition, inverse, norms and condition numbers.",

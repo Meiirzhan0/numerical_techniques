@@ -1,4 +1,4 @@
-"""Centralized styling – the Python analogue of a Mathematica stylesheet.
+"""Centralized styling of all course notebooks, slides and plots.
 
 Every notebook starts with::
 

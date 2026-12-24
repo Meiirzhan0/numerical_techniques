@@ -27,7 +27,7 @@ questions:
     options:
       - text: "$x_r = x_u - \\dfrac{f(x_u)(x_l - x_u)}{f(x_l) - f(x_u)}$"
         correct: true
-        feedback: "Correct – Eq. (5.7)."
+        feedback: "Correct – the false-position formula."
       - text: "$x_r = \\dfrac{x_l + x_u}{2}$"
         feedback: "That is bisection."
       - text: "$x_r = x_u - \\dfrac{f(x_u)}{f'(x_u)}$"
@@ -55,7 +55,7 @@ questions:
       - text: "0.552480"
         feedback: "That is the true root."
       - text: "0.547591"
-        feedback: "Check Eq. (5.7)."
+        feedback: "Check the false-position formula."
     explanation: "$f(0.5) = -0.047943$, $f(0.6) = 0.043536$; $x_r = 0.6 - 0.043536(-0.1)/(-0.091478) = 0.552409$."
 
   - id: one-sided

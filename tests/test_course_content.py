@@ -29,6 +29,36 @@ def test_no_obsolete_references():
             assert not bad.search(cell.source), f"{nb_path.name}: {bad.search(cell.source).group()}"
 
 
+def test_no_mathematica_style_material():
+    """The course is plain Python: no Mathematica references and no Mathematica-style helper functions."""
+    bad = re.compile(r"Mathematica\b|Wolfram|\bnest(_list|_while|_while_list)?\(|numtech\.functional|functional as")
+    for nb_path in NOTEBOOKS:
+        for cell in nbformat.read(nb_path, as_version=4).cells:
+            assert not bad.search(cell.source), f"{nb_path.name}: {bad.search(cell.source).group()}"
+    for py in (ROOT / "numtech").glob("*.py"):
+        text = py.read_text(encoding="utf-8")
+        assert not bad.search(text), f"{py.name}: {bad.search(text).group()}"
+    assert not (ROOT / "numtech" / "functional.py").exists()
+
+
+def test_slides_have_titles():
+    """Lectures 1-5 (restructured): every slide starts with a heading; the title slide has no part label."""
+    for lec in LECTURES:
+        if lec["number"] > 5:
+            continue
+        nb = nbformat.read(ROOT / "content" / lec["notebook"], as_version=4)
+        for cell in nb.cells:
+            if cell.metadata.get("slideshow", {}).get("slide_type") in ("slide", "subslide"):
+                first = cell.source.lstrip().splitlines()[0] if cell.cell_type == "markdown" else ""
+                assert first.startswith("## ") or first.startswith("<div class=\"nt-title\">"), \
+                    f"{nb_path_name(lec)}: slide without a title: {cell.source[:60]!r}"
+        assert "Part " not in nb.cells[1].source and "Textbook:" not in nb.cells[1].source
+
+
+def nb_path_name(lec):
+    return lec["notebook"].split("/")[-1]
+
+
 def test_lectures_are_numbered_and_have_slides():
     for lec in LECTURES:
         nb = nbformat.read(ROOT / "content" / lec["notebook"], as_version=4)

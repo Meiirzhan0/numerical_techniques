@@ -75,9 +75,10 @@
   background: linear-gradient(120deg, var(--nt-primary), #2e6fa8);
   color: white; text-align: center; padding: 1.4em 1em;
 }
-.nt-title h1, .nt-title h2, .nt-title h3, .nt-title p { color: white !important; border: none; }
-.nt-center { text-align: center; }
+.nt-title h1, .nt-title h2, .nt-title h3, .nt-title p, .nt-title strong, .nt-title li { color: white !important; border: none; }
+.nt-center, .nt-center p { text-align: center; }
 .nt-small  { font-size: 85%; color: var(--nt-muted); }
+.nt-textbook, .nt-textbook p { text-align: center; color: var(--nt-muted); margin-top: 1.2em; }
 .nt-figure-caption { text-align: center; font-size: 90%; color: var(--nt-muted); font-style: italic; }
 
 /* ---------- widgets -------------------------------------------------- */
@@ -88,5 +89,4 @@
 .nt-feedback-bad { color: var(--nt-accent); font-weight: 600; }
 .nt-panel { border: 1px solid #d9e1ea; border-radius: var(--nt-radius); padding: .5em; }
 
-/* ---------- RISE (slideshow) specific ---------------------------------- */
-.reveal .jp-OutputArea-output img { max-height: 62vh; }
+/* Slideshow sizes and layout: see rise.css (variables at the top). */

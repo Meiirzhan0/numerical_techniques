@@ -1,4 +1,4 @@
-"""Checks against the numbers printed in the original Mathematica lecture."""
+"""Checks against the numbers printed in the lecture slides."""
 import numpy as np
 import pytest
 import sympy as sp

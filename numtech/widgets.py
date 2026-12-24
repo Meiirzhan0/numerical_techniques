@@ -30,8 +30,7 @@ _STYLE = {"description_width": "110px"}
 
 
 def player(n: int, description: str = "i", value: int = 1, interval: int = 350):
-    """A Play button linked to an integer slider (``1..n``) – the analogue of
-    Mathematica's animated ``Manipulate`` control."""
+    """A Play button linked to an integer slider (``1..n``) that animates a plot."""
     n = max(1, int(n))
     play = W.Play(min=1, max=n, step=1, value=value, interval=interval)
     slider = W.IntSlider(min=1, max=n, value=value, description=description,

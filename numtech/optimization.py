@@ -7,12 +7,11 @@ the lecture ("climbing a mountain").  To minimize :math:`f`, maximize
 Conventions used throughout the course
 --------------------------------------
 * An objective function takes **one argument, a point** ``p = np.array([x, y])``
-  and returns a float, e.g. ``f(p) = -p[0]**4 + ...``.  This mirrors the
-  Mathematica notation ``f[{x, y}]`` used in the original slides.
+  and returns a float, e.g. ``f(p) = -p[0]**4 + ...``.
 * ``delta`` (:math:`\Delta`) is the step of the central finite differences.
 * Iterative drivers return an :class:`OptimizationResult`; the single-step
-  "core" functions (``*_step``) return plain arrays so that they can be
-  iterated by hand in class, like ``Nest``/``NestList`` in Mathematica.
+  functions (``*_step``) return plain arrays so that one iteration can be
+  shown and checked on its own in class.
 * Random methods take a ``seed`` (or a :class:`numpy.random.Generator`) so that
   every run can be reproduced.
 

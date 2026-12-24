@@ -51,7 +51,7 @@
   display: block; margin: 0 auto; max-height: var(--nt-slide-figure); max-width: 100%; height: auto;
 }
 .reveal .jp-RenderedImage, .reveal .jp-RenderedLatex { text-align: center; }
-.reveal .jp-RenderedLatex mjx-container { font-size: 120% !important; }
+.reveal .jp-RenderedLatex mjx-container { font-size: 150% !important; }  /* SymPy results */
 
 /* ---------- tables (Markdown tables and HTML result tables) ----------- */
 .reveal .jp-RenderedMarkdown table, .reveal .jp-RenderedHTMLCommon table {
@@ -70,7 +70,7 @@
 .reveal .nt-title { margin: .4em auto; }
 .reveal .nt-title h1 { font-size: var(--nt-slide-h1); border: none; }
 .reveal .nt-title h2 { font-size: calc(var(--nt-slide-h2) * .85); border: none; }
-.reveal .nt-center { text-align: center; }
+.reveal .nt-center, .reveal .nt-center p { text-align: center; }
 
 /* ---------- navigation, slide number, autorun badge -------------------- */
 .reveal .controls .navigate-up,

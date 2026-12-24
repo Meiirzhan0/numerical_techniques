@@ -1,8 +1,8 @@
 r"""Symbolic (SymPy) counterparts of the lecture formulas.
 
-These functions reproduce the symbolic computations of the original
-Mathematica slides (recursive divided differences, Newton and Lagrange
-polynomials in general form, substitution of data, analytic gradients...).
+These functions carry out the symbolic computations of the lectures
+(recursive divided differences, Newton and Lagrange polynomials in general
+form, substitution of data, analytic gradients...).
 Everything runs in the browser through Pyodide and is rendered as LaTeX by
 Jupyter.
 

@@ -1,14 +1,14 @@
-# Question bank – Lecture 2: Programming styles in Python, basic error definitions
+# Question bank – Lecture 2: Python for numerical computing, basic error definitions
 # (format: see README.md in this folder)
 id: lecture02
-title: "Lecture 2 – Programming Styles in Python, Basic Error Definitions"
+title: "Lecture 2 – Python for Numerical Computing, Basic Error Definitions"
 lecture: 2
-description: "Procedural, functional and vectorized code; significant figures; accuracy and precision; true and approximate errors; stopping criterion."
+description: "Lists, loops, functions and vectorized NumPy code; significant figures; accuracy and precision; true and approximate errors; stopping criterion."
 questions_per_attempt: 10
 pass_mark: 0.7
 questions:
   - id: fastest-style
-    topic: programming styles
+    topic: loops and vectorization
     prompt: "Which version of a matrix product is by far the fastest in Python?"
     options:
       - text: "`A @ B` with NumPy arrays"
@@ -16,14 +16,14 @@ questions:
         feedback: "Correct – the loops run in optimized compiled code."
       - text: "Three nested `for` loops over lists"
         feedback: "Interpreted loops are the slowest option."
-      - text: "A list comprehension with `zip` and `sum`"
+      - text: "Two nested loops with `sum` for the inner products"
         feedback: "Shorter, but still interpreted Python loops."
       - text: "All three take about the same time."
         feedback: "The NumPy version is typically 100× faster or more."
-    explanation: "In Python, speed comes from vectorized (NumPy) operations; the functional style mainly buys compactness."
+    explanation: "In Python, speed comes from vectorized (NumPy) operations that run in compiled code."
 
   - id: euler-vectorize
-    topic: programming styles
+    topic: loops and vectorization
     prompt: "Why can Euler's method for the parachutist **not** be written as one vectorized NumPy expression over all time steps?"
     options:
       - text: "Each step needs the result of the previous step."
@@ -37,35 +37,50 @@ questions:
         feedback: "It is constant here."
     explanation: "$v_{i+1}$ depends on $v_i$; compiled ODE solvers such as `scipy.integrate.solve_ivp` are the fast alternative."
 
-  - id: nest-list
-    topic: functional programming
-    prompt: "What does `F.nest_list(lambda k: 2*k, 1, 3)` return?"
+  - id: loop-list
+    topic: loops
+    prompt: "What does this code print?\n\n```python\nvalues = [1]\nfor i in range(3):\n    values.append(2 * values[-1])\nprint(values)\n```"
     options:
       - text: "[1, 2, 4, 8]"
         correct: true
-        feedback: "Correct – the start value and three applications."
+        feedback: "Correct – the start value and three doublings."
       - text: "[2, 4, 8]"
-        feedback: "`nest_list` starts with the initial value."
-      - text: "8"
-        feedback: "That is `F.nest(...)` – only the final result."
+        feedback: "The list starts with the value 1."
       - text: "[1, 2, 3]"
-        feedback: "The function doubles its argument."
-    explanation: "`nest_list(f, x, n)` = `[x, f(x), f(f(x)), …]` with $n$ applications (Mathematica's `NestList`)."
+        feedback: "Each new value is twice the last one, not the next integer."
+      - text: "8"
+        feedback: "The whole list is printed, not only its last element."
+    explanation: "`values[-1]` is the last element; `range(3)` repeats the body three times."
 
-  - id: product-count
-    topic: functional programming
-    prompt: "How many strings does `[''.join(w) for w in itertools.product(['re', 'un'], ['cover', 'draw', 'wind'], ['ing', 's'])]` produce?"
+  - id: while-loop
+    topic: loops
+    prompt: "A capital of 1000 grows by 5 % per year. Which loop finds the number of years until it exceeds 2000?"
     options:
-      - text: "12"
+      - text: "`while balance < 2000:` multiply by 1.05 and count the years"
         correct: true
-        feedback: "Correct: 2 × 3 × 2."
-      - text: "7"
-        feedback: "That is the sum of the list lengths; `product` multiplies."
-      - text: "6"
-        feedback: "Count all three lists: 2 × 3 × 2."
+        feedback: "Correct – the number of repetitions is not known in advance."
+      - text: "`for year in range(10):` multiply by 1.05"
+        feedback: "That makes exactly 10 steps, whatever the balance."
+      - text: "`np.arange(1000, 2000, 1.05)`"
+        feedback: "That creates evenly spaced numbers, not compound growth."
+      - text: "No loop is needed: the answer is 20 years."
+        feedback: "At 5 % compound interest it takes 15 years."
+    explanation: "Use `for` for a known number of steps and `while` to repeat until a condition fails – the pattern of iterative methods."
+
+  - id: boolean-mask
+    topic: NumPy arrays
+    prompt: "What is `arr[arr > 0]` for `arr = np.array([1, 2, -1, -5, 6])`?"
+    options:
+      - text: "array([1, 2, 6])"
+        correct: true
+        feedback: "Correct – the boolean mask keeps the elements where the condition is True."
+      - text: "array([True, True, False, False, True])"
+        feedback: "That is the mask `arr > 0` itself."
       - text: "3"
-        feedback: "`product` combines every element of every list."
-    explanation: "`itertools.product` (Mathematica's `Outer`) forms all combinations."
+        feedback: "That is the number of positive elements, `np.sum(arr > 0)`."
+      - text: "array([-1, -5])"
+        feedback: "Those are the negative elements."
+    explanation: "Indexing with a boolean array selects the elements where it is True."
 
   - id: sig-figs-zeros
     topic: significant figures

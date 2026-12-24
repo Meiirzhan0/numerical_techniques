@@ -2,8 +2,8 @@ r"""Roots of equations (Lectures 4–7, Chapra Part Two).
 
 Bracketing methods keep an interval :math:`[x_l, x_u]` with
 :math:`f(x_l)f(x_u) < 0`.  Every iterative driver returns a :class:`RootResult`;
-the single-step *core* functions (``*_step``) return plain tuples so that
-they can be iterated by hand or with :func:`numtech.functional.nest_list`.
+the single-step functions (``*_step``) return plain tuples so that one
+iteration can be shown and checked on its own (or repeated in a ``for`` loop).
 
 Relative errors are fractions (``1e-6`` = 0.0001 %).
 """

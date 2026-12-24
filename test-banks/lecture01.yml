@@ -59,7 +59,7 @@ questions:
     options:
       - text: "$\\dfrac{v(t_{i+1}) - v(t_i)}{t_{i+1} - t_i}$"
         correct: true
-        feedback: "Correct – a finite divided difference (Eq. 1.11)."
+        feedback: "Correct – a finite divided difference."
       - text: "$\\dfrac{v(t_{i+1}) + v(t_i)}{t_{i+1} - t_i}$"
         feedback: "The numerator is a difference."
       - text: "$\\dfrac{t_{i+1} - t_i}{v(t_{i+1}) - v(t_i)}$"

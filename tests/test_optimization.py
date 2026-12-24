@@ -1,4 +1,4 @@
-"""Checks against the numbers printed in the original Mathematica lecture."""
+"""Checks against the numbers printed in the lecture slides."""
 import numpy as np
 import pytest
 
@@ -27,7 +27,7 @@ def test_gradient_matches_slide():
 def test_univariate_matches_slide():
     np.testing.assert_allclose(O.univariate_step(f, [1.8, 0.8], 0.001),
                                [[1.3662842221005418, 0.8], [1.3662842221005418, 1.9282593870828675]],
-                               rtol=1e-9)  # Mathematica expanded g symbolically: round-off differs
+                               rtol=1e-9)  # the slide value was computed symbolically: round-off differs
     res = O.univariate_search(f, [1.8, 0.8], 0.001, 5)
     np.testing.assert_allclose(res.path[1:7], [
         [1.3662842221005418, 0.8], [1.3662842221005418, 1.9282593870828675],
