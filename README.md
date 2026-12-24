@@ -1,8 +1,7 @@
 # Numerical Techniques for Engineers: interactive Python course
 
 This repository holds the browser-based course materials for **Numerical Techniques for Engineers**
-(Nazarbayev University). They were adapted from the original Wolfram Mathematica presentations to
-Python, following Chapra & Canale, *Numerical Methods for Engineers*, 8th ed.
+(Nazarbayev University), written in Python and following Chapra & Canale, *Numerical Methods for Engineers*, 8th ed.
 
 Everything runs **in the student's browser** through JupyterLite (Pyodide). Students need no
 installation, licence, registration or computational server. The site is built by GitHub Actions
@@ -22,7 +21,6 @@ and hosted on GitHub Pages.
 course.yml                 ← single description of the course (lectures, links, instructor)
 numtech/                   ← shared library (pip package "numtech")
   odes.py                    Lectures 1, 22–23 (Euler, Runge–Kutta, adaptive RK, systems)
-  functional.py              Lecture 2  (nest, nest_list, nest_while_list)
   accuracy.py                Lectures 2–3 (errors, series, Taylor, finite differences)
   roots.py                   Lectures 4–7, 9 (bracketing and open methods, nonlinear systems)
   linalg.py                  Lectures 8–10 (iteration, Gauss elimination, LU, condition)

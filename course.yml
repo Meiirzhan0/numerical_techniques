@@ -34,15 +34,15 @@ parts:
         module: odes
         test: lecture01
         exercises: exercises/Exercises_Lecture_01_Course_Introduction.ipynb
-  - title: "Parts 1–2 · Programming Styles and Numerical Errors"
+  - title: "Part 1 · Python and Numerical Errors"
     lectures:
       - number: 2
-        title: "Programming Styles in Python, Basic Error Definitions"
+        title: "Python for Numerical Computing, Basic Error Definitions"
         notebook: lectures/Lecture_02_Programming_Styles_and_Error_Definitions.ipynb
-        textbook: "§3.3"
+        textbook: "§3.1–3.3"
         summary: >
-          Procedural vs. functional vs. vectorized code; map, zip, enumerate, nest; significant figures, accuracy and precision; true and approximate errors; stopping criterion.
-        module: [functional, accuracy]
+          Lists, loops, functions and vectorized NumPy code; significant figures, accuracy and precision; true and approximate errors; stopping criterion.
+        module: accuracy
         test: lecture02
         exercises: exercises/Exercises_Lecture_02_Errors.ipynb
       - number: 3
@@ -54,14 +54,14 @@ parts:
         module: accuracy
         test: lecture03
         exercises: exercises/Exercises_Lecture_03_Taylor_Series.ipynb
-  - title: "Part 3 · Roots of Equations"
+  - title: "Part 2 · Roots of Equations"
     lectures:
       - number: 4
         title: "Root Finding: Bracketing Methods, Bisection"
         notebook: lectures/Lecture_04_Root_Finding_Bisection_Method.ipynb
         textbook: "§5.1–5.2"
         summary: >
-          Roots of equations; graphical method; the bisection algorithm (procedural and functional implementations); error bound and number of iterations.
+          Roots of equations; graphical method; the bisection algorithm as a Python function; error bound and number of iterations.
         module: roots
         test: lecture04
         exercises: exercises/Exercises_Lecture_04_Bisection.ipynb
@@ -92,7 +92,7 @@ parts:
         module: roots
         test: lecture07
         exercises: exercises/Exercises_Lecture_07_Multiple_Roots_Systems.ipynb
-  - title: "Part 4 · Linear Algebraic Systems"
+  - title: "Part 3 · Linear Algebraic Systems"
     lectures:
       - number: 8
         title: "Linear Algebraic Systems: Iterative Methods, Matrices, Gauss Elimination"
@@ -121,7 +121,7 @@ parts:
         module: linalg
         test: lecture10
         exercises: exercises/Exercises_Lecture_10_LU_Condition.ipynb
-  - title: "Part 5 · Optimization"
+  - title: "Part 4 · Optimization"
     lectures:
       - number: 11
         title: "Optimization: One-Dimensional Unconstrained Case"
@@ -151,7 +151,7 @@ parts:
         module: optimization
         test: lecture13
         exercises: exercises/Exercises_Lecture_13_Constrained_Optimization.ipynb
-  - title: "Part 6 · Curve Fitting"
+  - title: "Part 5 · Curve Fitting"
     lectures:
       - number: 14
         title: "Curve Fitting: Statistics, Linear Least-Squares Regression"
@@ -208,7 +208,7 @@ parts:
         module: fourier
         test: lecture19
         exercises: exercises/Exercises_Lecture_19_DFT_FFT.ipynb
-  - title: "Part 7 · Numerical Integration and Differentiation"
+  - title: "Part 6 · Numerical Integration and Differentiation"
     lectures:
       - number: 20
         title: "Newton–Cotes Integration Formulas"
@@ -228,7 +228,7 @@ parts:
         module: integration
         test: lecture21
         exercises: exercises/Exercises_Lecture_21_Richardson_Differentiation.ipynb
-  - title: "Part 8 · Ordinary Differential Equations"
+  - title: "Part 7 · Ordinary Differential Equations"
     lectures:
       - number: 22
         title: "Runge–Kutta Methods"
