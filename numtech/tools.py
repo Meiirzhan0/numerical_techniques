@@ -23,7 +23,7 @@ from . import optimization as opt
 from . import plotting as P
 from .errors import NumtechError
 
-__all__ = ["parse_numbers", "parse_function_xy", "interpolation_calculator",
+__all__ = ["show_source", "parse_numbers", "parse_function_xy", "interpolation_calculator",
            "optimization_calculator", "html_table"]
 
 _TRANSFORMS = standard_transformations + (convert_xor, implicit_multiplication_application)
@@ -179,3 +179,21 @@ def optimization_calculator(expr="-x^4 + 2x^2 - y^4 + 2(y + 1/2)^2 + x + y - 1")
     display(ui)
     run()
     return ui
+
+
+def show_source(func):
+    """Print the Python source of a library function without its docstring (to show it on a slide).
+
+    """
+    import ast
+    import inspect
+    import textwrap
+    source = textwrap.dedent(inspect.getsource(func))
+    tree = ast.parse(source)
+    node = tree.body[0]
+    lines = source.splitlines()
+    doc = node.body[0] if node.body and isinstance(node.body[0], ast.Expr) and \
+        isinstance(getattr(node.body[0], "value", None), ast.Constant) and isinstance(node.body[0].value.value, str) else None
+    if doc is not None:
+        lines = lines[:doc.lineno - 1] + lines[doc.end_lineno:]
+    print("\n".join(lines))

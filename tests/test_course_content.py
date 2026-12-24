@@ -42,9 +42,10 @@ def test_no_mathematica_style_material():
 
 
 def test_slides_have_titles():
-    """Lectures 1-5 (restructured): every slide starts with a heading; the title slide has no part label."""
+    """Every slide starts with a heading; the title slide has no part label or textbook line.
+    (Lectures 1-19 restructured so far.)"""
     for lec in LECTURES:
-        if lec["number"] > 5:
+        if lec["number"] > 19:
             continue
         nb = nbformat.read(ROOT / "content" / lec["notebook"], as_version=4)
         for cell in nb.cells:

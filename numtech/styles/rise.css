@@ -45,7 +45,8 @@
 .reveal .jp-Collapser, .reveal .cm-gutters { display: none !important; }   /* no [12]: or line numbers */
 .reveal .jp-InputPlaceholder { display: none !important; }      /* code hidden on purpose (illustrations) */
 .reveal .cm-editor, .reveal .cm-content { font-size: var(--nt-slide-code) !important; }
-.reveal .jp-OutputArea-output pre { font-size: var(--nt-slide-output); line-height: 1.35; }
+.reveal .cm-content, .reveal .cm-line { white-space: pre-wrap !important; word-break: break-word; }  /* wrap long code lines */
+.reveal .jp-OutputArea-output pre { font-size: var(--nt-slide-output); line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
 .reveal .jp-OutputArea-output { text-align: left; }
 .reveal .jp-OutputArea-output img {
   display: block; margin: 0 auto; max-height: var(--nt-slide-figure); max-width: 100%; height: auto;
