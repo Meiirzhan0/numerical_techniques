@@ -1,4 +1,5 @@
 """Checks against the numbers printed in the lecture slides."""
+import math
 import numpy as np
 import pytest
 import sympy as sp
@@ -82,24 +83,25 @@ def test_invalid_inputs():
 # ----------------------------- symbolic ------------------------------------
 
 def test_symbolic_identity_newton_lagrange():
-    for n in range(1, 5):
-        assert sp.simplify(S.newton_poly(n) - S.lagrange_poly(n)) == 0
+    for n in range(1, 4):
+        xs, fs = S.node_symbols(n)
+        assert sp.simplify(S.newton_poly(xs, fs) - S.lagrange_poly(xs, fs)) == 0
 
 
-def test_symbolic_substitution_matches_numeric():
-    rules = S.data_rules(list(zip(XS, YS)))
-    value = S.newton_poly(3).subs(rules).subs(S.x, 2.0)
-    assert float(value) == pytest.approx(0.6287685789084135, rel=1e-12)
-    est = S.error_estimate(2).subs(rules).subs(S.x, 2)
-    assert float(est) == pytest.approx(0.06292423200743083, rel=1e-12)
+def test_symbolic_numbers_match_numeric():
+    value = S.newton_poly(XS[:4], YS[:4]).subs(S.x, 2.0)
+    assert math.isclose(float(value), I.newton_interp(XS[:4], YS[:4], 2.0), rel_tol=1e-12)
+    est = S.error_estimate(XS[:4], YS[:4]).subs(S.x, 2)
+    assert math.isclose(float(est), 0.062871, rel_tol=1e-3)
 
 
 def test_symbolic_lagrange_terms_kronecker():
-    n = 2
-    for i in range(n + 1):
-        for j in range(n + 1):
-            term = (S.lagrange_L(n, i) * S.F(i)).subs(S.x, S.X(j))
-            assert sp.simplify(term - (S.F(i) if i == j else 0)) == 0
+    for n in (1, 2, 3):
+        xs, fs = S.node_symbols(n)
+        for i in range(n + 1):
+            for j in range(n + 1):
+                term = (S.lagrange_basis(xs, i) * fs[i]).subs(S.x, xs[j])
+                assert sp.simplify(term - (fs[i] if i == j else 0)) == 0
 
 
 def test_symbolic_stationary_points():

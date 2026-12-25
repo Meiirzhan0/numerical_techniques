@@ -35,7 +35,6 @@ __all__ = [
     "newton_error_estimate",
     "lagrange_basis",
     "lagrange_interp",
-    "data_from_function",
 ]
 
 __lectures__ = {name: [16] for name in __all__}
@@ -298,7 +297,3 @@ def lagrange_interp(xs, ys, x, order: int | None = None):
         total = total + lagrange_basis(xs, i, x) * ys[i]
     return total
 
-
-def data_from_function(fun: Callable, xs: Sequence[float]) -> np.ndarray:
-    """Tabulate a function: ``[(x, fun(x)) for x in xs]`` (``dataFromFun``)."""
-    return np.array([(float(x), float(fun(x))) for x in xs])

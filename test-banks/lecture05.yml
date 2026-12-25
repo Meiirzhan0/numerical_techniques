@@ -45,7 +45,7 @@ questions:
   - id: fp-example
     topic: false position
     prompt: "First false-position estimate for $f(x) = x - 0.1\\sin x - 0.5$ on $[0.5, 0.6]$:"
-    verify: "round(R.false_position_step(lambda x: x - 0.1*math.sin(x) - 0.5, (0.5 - 0.1*math.sin(0.5) - 0.5, 0.5, 0.5, 0.6, 0.6 - 0.1*math.sin(0.6) - 0.5))[2], 6)"
+    verify: "round(R.false_position_step(lambda x: x - 0.1*math.sin(x) - 0.5, 0.5, 0.6, 0.5 - 0.1*math.sin(0.5) - 0.5, 0.6 - 0.1*math.sin(0.6) - 0.5)[1], 6)"
     options:
       - text: "0.552409"
         correct: true

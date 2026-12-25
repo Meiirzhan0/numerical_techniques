@@ -187,17 +187,16 @@ def step_halving_error(f, x: float, y, h: float, method="rk4") -> dict:
     return {"y_worse": worse, "y_better": better, "delta": delta}
 
 
-def rk_adaptive_step(f, state, method="rk4", eps: float = 5e-5, safety: float = 0.9):
+def rk_adaptive_step(f, x: float, y, h: float, method="rk4", eps: float = 5e-5, safety: float = 0.9):
     r"""One step of the adaptive algorithm of the lecture (Chapra §25.5.2).
 
-    ``state = (x, y, h)``. The step-halving error :math:`\Delta_{present}` is compared with
+    The step-halving error :math:`\Delta_{present}` is compared with
     the desired accuracy :math:`\Delta_{new} = \varepsilon\,y_{scale}`,
     :math:`y_{scale} = |y| + |h f(x, y)|`; the new step is
     :math:`h_{new} = 0.9\,h\,|\Delta_{new}/\Delta_{present}|^{0.25}` (enlarge, at least
     :math:`0.25h`) or :math:`0.9\,h\,|\Delta_{new}/\Delta_{present}|^{0.2}` (shrink), and the
     RK step is then taken with :math:`h_{new}`. Returns the new ``(x, y, h_new)``.
     """
-    x, y, h = state
     est = step_halving_error(f, x, y, h, method)
     present = est["delta"]
     yscale = max(float(np.max(np.abs(est["y_worse"]))), float(np.max(np.abs(est["y_better"])))) \
@@ -221,17 +220,13 @@ def rk_adaptive(f, x0: float, y0, h0: float, x_end: float, method="rk4", eps: fl
     The last step is shortened to end exactly at ``x_end``.
     """
     xs, ys, hs = [float(x0)], [y0], [float(h0)]
-    state = (float(x0), y0, float(h0))
-    for _ in range(int(max_steps)):
-        if state[0] >= x_end - 1e-12:
-            break
-        x, y, h = state
-        new = rk_adaptive_step(f, (x, y, min(h, x_end - x)), method, eps)
-        if new[0] > x_end:                       # do not overshoot the end
-            hl = x_end - x
-            new = (x_end, rk_step(f, x, y, hl, method), new[2])
-        xs.append(new[0]); ys.append(new[1]); hs.append(new[2])
-        state = new
+    x, y, h = float(x0), y0, float(h0)
+    while x < x_end - 1e-12 and len(xs) <= max_steps:
+        x_new, y_new, h = rk_adaptive_step(f, x, y, min(h, x_end - x), method, eps)
+        if x_new > x_end:                        # do not overshoot the end
+            x_new, y_new = x_end, rk_step(f, x, y, x_end - x, method)
+        x, y = x_new, y_new
+        xs.append(x); ys.append(y); hs.append(h)
     return np.array(xs), np.array(ys, dtype=float), np.array(hs)
 
 

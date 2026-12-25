@@ -17,7 +17,7 @@ from .accuracy import approx_relative_error
 from .errors import ConvergenceError, InputError, NumericalError, check_finite
 
 __all__ = [
-    "RootResult", "CountingFunction", "bisection_step", "bisection_step_fewer_calls", "bisection",
+    "RootResult", "CountingFunction", "bisection_step", "bisection",
     "bisection_error_bound", "bisection_iterations_needed",
     "false_position_step", "false_position",
     "fixed_point", "newton_step", "newton_raphson", "secant_step", "secant",
@@ -27,7 +27,7 @@ __all__ = [
 
 __lectures__ = {
     "RootResult": [4, 5, 6, 7], "bisection_step": [4, 5], "bisection": [4], "bisection_error_bound": [4],
-    "bisection_iterations_needed": [4], "CountingFunction": [5], "bisection_step_fewer_calls": [5],
+    "bisection_iterations_needed": [4], "CountingFunction": [5],
     "false_position_step": [5], "false_position": [5],
     "fixed_point": [6], "newton_step": [6, 7], "newton_raphson": [6, 7], "secant_step": [6],
     "secant": [6], "modified_secant_step": [6], "modified_secant": [6, 11],
@@ -87,46 +87,36 @@ def _check_bracket(f, xl, xu):
 # bisection
 # ---------------------------------------------------------------------------
 
-def bisection_step(f: Callable[[float], float], state):
-    r"""One bisection iteration ("core" function).
+def bisection_step(f: Callable[[float], float], xl: float, xu: float):
+    r"""One bisection iteration on the bracket ``[xl, xu]``.
 
-    Parameters
-    ----------
-    f : callable
-    state : (xl, xr, xu)
-        Lower bound, current root estimate, upper bound.
-
-    Returns
-    -------
-    (xl, xr, xu)
-        The new triple: :math:`x_r = (x_l + x_u)/2`; if :math:`f(x_l)f(x_r) > 0`
-        the root is in the upper half (:math:`x_l = x_r`), if it is negative in
-        the lower half (:math:`x_u = x_r`), and if it is zero :math:`x_r` is the root.
+    Returns the new bracket and the estimate as ``(xl, xr, xu)``:
+    :math:`x_r = (x_l + x_u)/2`; if :math:`f(x_l)f(x_r) > 0` the root is in the upper half
+    (:math:`x_l = x_r`), if it is negative in the lower half (:math:`x_u = x_r`), and if it is
+    zero :math:`x_r` is the root.
 
     Examples
     --------
     >>> import math
     >>> f = lambda x: x - 0.1 * math.sin(x) - 0.5
-    >>> bisection_step(f, (0.5, 0.5, 0.6))
+    >>> bisection_step(f, 0.5, 0.6)
     (0.55, 0.55, 0.6)
     """
-    xl, _, xu = state
     xr = (xl + xu) / 2
     test = _value(f, xl) * _value(f, xr)
     if test > 0:
-        return (xr, xr, xu)
+        return xr, xr, xu
     if test < 0:
-        return (xl, xr, xr)
-    return (xr, xr, xr)
+        return xl, xr, xr
+    return xr, xr, xr
 
 
 def bisection(f: Callable[[float], float], xl: float, xu: float, es: float = 1e-6,
               max_iter: int = 100, raise_on_failure: bool = False) -> RootResult:
     r"""Bisection method.
 
-    Iterates :func:`bisection_step` from ``(xl, xl, xu)`` until the approximate
-    relative error between successive estimates satisfies
-    :math:`|\varepsilon_a| \le \varepsilon_s`.
+    Repeats :func:`bisection_step` until the approximate relative error between
+    successive estimates satisfies :math:`|\varepsilon_a| \le \varepsilon_s`.
 
     Parameters
     ----------
@@ -144,8 +134,8 @@ def bisection(f: Callable[[float], float], xl: float, xu: float, es: float = 1e-
     Returns
     -------
     RootResult
-        ``history`` holds the ``(xl, xr, xu)`` triple of every iteration,
-        starting with the initial one.
+        ``history`` holds ``(xl, xr, xu)`` of every iteration, starting with
+        the initial bracket ``(xl, xl, xu)``.
 
     Examples
     --------
@@ -155,18 +145,19 @@ def bisection(f: Callable[[float], float], xl: float, xu: float, es: float = 1e-
     (18, 0.552479935)
     """
     _check_bracket(f, xl, xu)
-    state = (float(xl), float(xl), float(xu))
-    history = [state]
+    xl, xu = float(xl), float(xu)
+    xr = xl
+    history = [(xl, xr, xu)]
     ea = math.inf
-    for _ in range(int(max_iter)):
-        new = bisection_step(f, state)
-        ea = abs(approx_relative_error(state[1], new[1])) if new[1] != 0 else 0.0
-        history.append(new)
-        state = new
-        if ea <= es or new[0] == new[2]:
-            return RootResult(state[1], len(history) - 1, ea, True, history,
+    while len(history) <= max_iter:
+        xr_old = xr
+        xl, xr, xu = bisection_step(f, xl, xu)
+        history.append((xl, xr, xu))
+        ea = abs(approx_relative_error(xr_old, xr)) if xr != 0 else 0.0
+        if ea <= es or xl == xu:
+            return RootResult(xr, len(history) - 1, ea, True, history,
                               f"|ea| <= {es} after {len(history) - 1} iterations")
-    result = RootResult(state[1], len(history) - 1, ea, False, history,
+    result = RootResult(xr, len(history) - 1, ea, False, history,
                         f"es = {es} not reached in {max_iter} iterations")
     if raise_on_failure:
         raise ConvergenceError(result.message, result)
@@ -219,57 +210,37 @@ class CountingFunction:
         self.calls = 0
 
 
-def bisection_step_fewer_calls(f: Callable[[float], float], state):
-    r"""Bisection step that evaluates ``f`` only **once** per iteration.
-
-    ``state = (f_l, x_l, x_r, x_u)`` stores :math:`f(x_l)` so that it is not recomputed.
-
-    Examples
-    --------
-    >>> import math
-    >>> f = lambda x: x - 0.1 * math.sin(x) - 0.5
-    >>> s = bisection_step_fewer_calls(f, (f(0.5), 0.5, 0.5, 0.6))
-    >>> [round(v, 6) for v in s]
-    [-0.002269, 0.55, 0.55, 0.6]
-    """
-    fl, xl, _, xu = state
-    xr = (xl + xu) / 2
-    fr = _value(f, xr)
-    if fl * fr > 0:
-        return (fr, xr, xr, xu)
-    if fl * fr < 0:
-        return (fl, xl, xr, xr)
-    return (fr, xr, xr, xr)
-
-
 # ---------------------------------------------------------------------------
 # false position (Lecture 5)
 # ---------------------------------------------------------------------------
 
-def false_position_step(f: Callable[[float], float], state):
+def false_position_step(f: Callable[[float], float], xl: float, xu: float, fl: float, fu: float):
     r"""One false-position iteration with one function evaluation.
 
-    ``state = (f_l, x_l, x_r, x_u, f_u)``; the new estimate is the false-position formula
+    ``fl`` and ``fu`` are the known values :math:`f(x_l)` and :math:`f(x_u)`. The new
+    estimate is the false-position formula
 
     .. math:: x_r = x_u - \frac{f(x_u)(x_l - x_u)}{f(x_l) - f(x_u)}
+
+    Returns ``(xl, xr, xu, fl, fu)``: the new bracket with its function values.
 
     Examples
     --------
     >>> import math
     >>> f = lambda x: x - 0.1 * math.sin(x) - 0.5
-    >>> round(false_position_step(f, (f(0.5), 0.5, 0.5, 0.6, f(0.6)))[2], 10)
+    >>> xl, xr, xu, fl, fu = false_position_step(f, 0.5, 0.6, f(0.5), f(0.6))
+    >>> round(xr, 10)
     0.5524086591
     """
-    fl, xl, _, xu, fu = state
     if fl == fu:
         raise NumericalError("f(xl) = f(xu): the false-position line is horizontal")
     xr = xu - fu * (xl - xu) / (fl - fu)
     fr = _value(f, xr)
     if fl * fr > 0:
-        return (fr, xr, xr, xu, fu)
+        return xr, xr, xu, fr, fu
     if fl * fr < 0:
-        return (fl, xl, xr, xr, fr)
-    return (fr, xr, xr, xr, fr)
+        return xl, xr, xr, fl, fr
+    return xr, xr, xr, fr, fr
 
 
 def false_position(f: Callable[[float], float], xl: float, xu: float, es: float = 1e-6,
@@ -277,10 +248,9 @@ def false_position(f: Callable[[float], float], xl: float, xu: float, es: float 
                    raise_on_failure: bool = False) -> RootResult:
     r"""False-position (regula falsi) method, optionally *modified*.
 
-    With ``modified=True`` the function value at a bound that stays fixed for two
-    consecutive iterations is halved, which cures the one-sidedness of the method.
-
-    ``history`` holds the states ``(f_l, x_l, x_r, x_u, f_u)``.
+    With ``modified=True`` the function value at a bound that stays fixed is halved,
+    which cures the one-sidedness of the method. ``history`` holds ``(xl, xr, xu)``
+    of every iteration.
 
     Examples
     --------
@@ -295,24 +265,24 @@ def false_position(f: Callable[[float], float], xl: float, xu: float, es: float 
     1.0669
     """
     _check_bracket(f, xl, xu)
-    state = (_value(f, xl), float(xl), float(xl), float(xu), _value(f, xu))
-    history, ea = [state], math.inf
-    for _ in range(int(max_iter)):
-        new = false_position_step(f, state)
-        if modified and len(history) >= 1:
-            fl, a, xr, b, fu = new
-            if fl == state[0]:          # lower bound stuck
+    xl, xu = float(xl), float(xu)
+    fl, fu = _value(f, xl), _value(f, xu)
+    xr = xl
+    history, ea = [(xl, xr, xu)], math.inf
+    while len(history) <= max_iter:
+        xr_old, fl_old, fu_old = xr, fl, fu
+        xl, xr, xu, fl, fu = false_position_step(f, xl, xu, fl, fu)
+        if modified:
+            if fl == fl_old:           # lower bound stayed fixed
                 fl = fl / 2
-            if fu == state[4]:          # upper bound stuck
+            if fu == fu_old:           # upper bound stayed fixed
                 fu = fu / 2
-            new = (fl, a, xr, b, fu)
-        ea = abs(approx_relative_error(state[2], new[2])) if new[2] != 0 else 0.0
-        history.append(new)
-        state = new
-        if ea <= es or new[1] == new[3]:
-            return RootResult(state[2], len(history) - 1, ea, True, history,
+        history.append((xl, xr, xu))
+        ea = abs(approx_relative_error(xr_old, xr)) if xr != 0 else 0.0
+        if ea <= es or xl == xu:
+            return RootResult(xr, len(history) - 1, ea, True, history,
                               f"|ea| <= {es} after {len(history) - 1} iterations")
-    result = RootResult(state[2], len(history) - 1, ea, False, history,
+    result = RootResult(xr, len(history) - 1, ea, False, history,
                         f"es = {es} not reached in {max_iter} iterations")
     if raise_on_failure:
         raise ConvergenceError(result.message, result)
@@ -404,27 +374,37 @@ def newton_raphson(f, df, x0: float, es: float = 1e-10, max_iter: int = 50,
     return _iterate(lambda x: newton_step(f, df, x), float(x0), es, max_iter, raise_on_failure)
 
 
-def secant_step(f: Callable[[float], float], pair):
-    r"""Secant step on the pair :math:`(x_{i-1}, x_i)` → :math:`(x_i, x_{i+1})`.
+def secant_step(f: Callable[[float], float], x_prev: float, x: float) -> float:
+    r"""Secant step: :math:`x_{i+1} = x_i - \dfrac{f(x_i)(x_{i-1} - x_i)}{f(x_{i-1}) - f(x_i)}`.
 
     Examples
     --------
     >>> import math
-    >>> round(secant_step(lambda x: math.exp(-x) - x, (0.0, 1.0))[1], 10)
+    >>> round(secant_step(lambda x: math.exp(-x) - x, 0.0, 1.0), 10)
     0.6126998368
     """
-    xm1, xi = pair
-    fm1, fi = _value(f, xm1), _value(f, xi)
-    if fm1 == fi:
+    f_prev, fi = _value(f, x_prev), _value(f, x)
+    if f_prev == fi:
         raise NumericalError("f(x_{i-1}) = f(x_i): division by zero in the secant formula")
-    return (xi, xi - fi * (xm1 - xi) / (fm1 - fi))
+    return x - fi * (x_prev - x) / (f_prev - fi)
 
 
 def secant(f, x_prev: float, x0: float, es: float = 1e-10, max_iter: int = 50,
            raise_on_failure: bool = False) -> RootResult:
-    """Secant method from two initial estimates (``history`` holds the pairs)."""
-    return _iterate(lambda p: secant_step(f, p), (float(x_prev), float(x0)), es, max_iter,
-                    raise_on_failure, estimate=lambda p: p[1])
+    """Secant method from two initial estimates (``history`` holds the estimates).
+
+    Examples
+    --------
+    >>> import math
+    >>> r = secant(lambda x: math.exp(-x) - x, 0.0, 1.0)
+    >>> round(r.root, 8), [round(v, 4) for v in r.history[:3]]
+    (0.56714329, [1.0, 0.6127, 0.5638])
+    """
+    result = _iterate(lambda pair: (pair[1], secant_step(f, pair[0], pair[1])),
+                      (float(x_prev), float(x0)), es, max_iter, raise_on_failure,
+                      estimate=lambda pair: pair[1])
+    result.history = [pair[1] for pair in result.history]
+    return result
 
 
 def modified_secant_step(f: Callable[[float], float], x: float, delta: float = 0.01) -> float:

@@ -266,7 +266,7 @@ def bisection_next_bracket(rng):
     f = lambda x: x ** 2 - r ** 2
     states = [(xl, xl, xu)]
     for _ in range(2):
-        states.append(R.bisection_step(f, states[-1]))
+        states.append(R.bisection_step(f, states[-1][0], states[-1][2]))
     l2, x2, u2 = states[2]
     prompt = (f"Bisection is applied to $f(x) = x^2 - {r * r:.4f}$ with $x_l = 1$, $x_u = 4$. "
               f"What is the root estimate $x_r$ after the **second** iteration?")
@@ -324,7 +324,7 @@ def false_position_estimate(rng):
     xl = 0.0
     xu = float(next(k for k in range(1, 10) if f(k) > 0))
     fl, fu = f(xl), f(xu)
-    xr = R.false_position_step(f, (fl, xl, xl, xu, fu))[2]
+    xr = R.false_position_step(f, xl, xu, fl, fu)[1]
     opts = _options((xr, True, "Correct."), [
         ((xl + xu) / 2, False, "This is the bisection estimate."),
         (xu - fu / (fl - fu), False, "You dropped the factor $(x_l - x_u)$."),
@@ -362,7 +362,7 @@ def secant_step_value(rng):
     c = int(rng.integers(3, 12))
     f = lambda x: a * x ** 3 - c
     xm1, x0 = float(rng.integers(0, 2)), float(rng.integers(2, 4))
-    x1 = R.secant_step(f, (xm1, x0))[1]
+    x1 = R.secant_step(f, xm1, x0)
     opts = _options((x1, True, "Correct."), [
         (x0 - f(x0) * (x0 - xm1) / (f(xm1) - f(x0)), False, "The two differences must be taken in the same order."),
         ((xm1 + x0) / 2, False, "This is a bisection step."),
