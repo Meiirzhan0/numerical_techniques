@@ -71,6 +71,7 @@
   font-size: var(--nt-slide-table); margin: .4em auto !important;
 }
 .reveal .jp-RenderedHTMLCommon th, .reveal .jp-RenderedHTMLCommon td { font-size: var(--nt-slide-table); }
+.reveal .jp-RenderedHTMLCommon th, .jp-RenderedHTMLCommon th, .jp-RenderedMarkdown th { font-weight: normal !important; }
 /* per-table override: wrap a Markdown table in <div class="nt-table-large"> … </div> */
 .reveal .nt-table-small table, .reveal .nt-table-small th, .reveal .nt-table-small td { font-size: calc(var(--nt-slide-table) * .85) !important; }
 .reveal .nt-table-large table, .reveal .nt-table-large th, .reveal .nt-table-large td { font-size: calc(var(--nt-slide-table) * 1.2) !important; }

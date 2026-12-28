@@ -50,6 +50,7 @@
   border-collapse: collapse;
   margin: .5em auto;
 }
+.jp-RenderedHTMLCommon th { font-weight: normal !important; }
 .jp-RenderedMarkdown th, .jp-RenderedHTMLCommon table.nt-table th {
   background: var(--nt-primary); color: white; padding: .3em .8em; font-weight: normal;
 }
