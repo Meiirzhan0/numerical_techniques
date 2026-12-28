@@ -51,7 +51,7 @@
   margin: .5em auto;
 }
 .jp-RenderedMarkdown th, .jp-RenderedHTMLCommon table.nt-table th {
-  background: var(--nt-primary); color: white; padding: .3em .8em;
+  background: var(--nt-primary); color: white; padding: .3em .8em; font-weight: normal;
 }
 .jp-RenderedMarkdown td, .jp-RenderedHTMLCommon table.nt-table td {
   padding: .25em .8em; border-bottom: 1px solid #d9e1ea;
@@ -77,6 +77,7 @@
 }
 .nt-title h1, .nt-title h2, .nt-title h3, .nt-title p, .nt-title strong, .nt-title li { color: white !important; border: none; }
 .nt-center, .nt-center p { text-align: center; }
+.nt-instructor { margin-top: 3em; }
 .nt-small  { font-size: 85%; color: var(--nt-muted); }
 .nt-textbook, .nt-textbook p { text-align: center; color: var(--nt-muted); margin-top: 1.2em; }
 .nt-figure-caption { text-align: center; font-size: 90%; color: var(--nt-muted); font-style: italic; }

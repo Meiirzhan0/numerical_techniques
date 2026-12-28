@@ -409,7 +409,7 @@ def plot_divided_difference_diagram(n: int = 3, ax=None):
                             arrowprops=dict(arrowstyle="->", color=COLORS["accent"], lw=1.3))
     for k, name in enumerate(["values", "first", "second", "third", "fourth", "fifth"][:n + 1]):
         ax.text(k * 2.4, 0.75, name, ha="center", fontsize=11, color=COLORS["muted"]
-                if "muted" in COLORS else "#5d6b7a", fontweight="bold")
+                if "muted" in COLORS else "#5d6b7a")
     ax.text(-1.3, -0.0, "$b_k$ →", fontsize=11, color=COLORS["primary"], va="center")
     ax.set_xlim(-1.6, n * 2.4 + 1.2)
     ax.set_ylim(-(n + 0.6), 1.1)
@@ -430,28 +430,33 @@ def _box(ax, xy, w, h, text, fc="white", ec=None, fontsize=10.5, weight="normal"
 
 
 def plot_modeling_process(ax=None):
-    """Original diagram: the engineering problem-solving process (Lecture 1)."""
-    fig, ax = _ax2d(ax, figsize=(6.4, 6.0))
+    """Original diagram: the engineering problem-solving process (Lecture 1), drawn left to right."""
+    fig, ax = _ax2d(ax, figsize=(12.0, 4.0))
     ax.axis("off")
     ax.grid(False)
-    steps = [(5.0, 9.2, "Problem definition"),
-             (5.0, 7.4, "Mathematical model"),
-             (5.0, 5.4, "Problem-solving tools:\ncomputers, numerical methods,\nstatistics, graphics"),
-             (5.0, 3.3, "Numerical or graphical results"),
-             (5.0, 1.3, "Interpretation and implementation\n(design, optimization, communication)")]
-    for x, y, t in steps:
-        _box(ax, (x, y), 5.6, 1.1 if "\n" in t else 0.8, t,
-             fc=COLORS["primary"] if y == 7.4 else "white", fontsize=10.5)
-    ax.texts[1].set_color("white")
-    for (x0, y0, _), (x1, y1, t1) in zip(steps[:-1], steps[1:]):
-        ax.annotate("", xy=(x1, y1 + (0.62 if "\n" in t1 else 0.45)), xytext=(x0, y0 - 0.5),
-                    arrowprops=dict(arrowstyle="->", lw=1.8, color=COLORS["grey"]))
-    _box(ax, (0.75, 7.4), 1.3, 0.7, "Theory", fc="#eef3f8")
-    _box(ax, (9.25, 7.4), 1.3, 0.7, "Data", fc="#eef3f8")
-    ax.annotate("", xy=(2.1, 7.4), xytext=(1.5, 7.4), arrowprops=dict(arrowstyle="->", lw=1.8))
-    ax.annotate("", xy=(7.9, 7.4), xytext=(8.5, 7.4), arrowprops=dict(arrowstyle="->", lw=1.8))
-    ax.set_xlim(-0.1, 10.1)
-    ax.set_ylim(0.3, 10)
+    y = 2.0
+    steps = [(1.45, "Problem\ndefinition"),
+             (4.85, "Mathematical\nmodel"),
+             (8.25, "Problem-solving\ntools:\ncomputers,\nnumerical methods,\nstatistics, graphics"),
+             (11.65, "Numerical or\ngraphical\nresults"),
+             (15.05, "Interpretation\nand\nimplementation\n(design,\noptimization,\ncommunication)")]
+    w, h = 2.95, 2.3
+    for x, t in steps:
+        model = t.startswith("Mathematical")
+        _box(ax, (x, y), w, h, t, fc=COLORS["primary"] if model else "white", fontsize=11.5)
+        if model:
+            ax.texts[-1].set_color("white")
+    for (x0, _), (x1, _) in zip(steps[:-1], steps[1:]):
+        ax.annotate("", xy=(x1 - w / 2 - 0.08, y), xytext=(x0 + w / 2 + 0.08, y),
+                    arrowprops=dict(arrowstyle="-|>", lw=2.0, color=COLORS["grey"], mutation_scale=18))
+    xm = steps[1][0]
+    _box(ax, (xm - 0.8, 4.3), 1.4, 0.65, "Theory", fc="#eef3f8", fontsize=13)
+    _box(ax, (xm + 0.8, 4.3), 1.4, 0.65, "Data", fc="#eef3f8", fontsize=13)
+    for dx in (-0.8, 0.8):
+        ax.annotate("", xy=(xm + dx * 0.6, y + h / 2 + 0.08), xytext=(xm + dx, 4.3 - 0.4),
+                    arrowprops=dict(arrowstyle="-|>", lw=2.0, color="k", mutation_scale=18))
+    ax.set_xlim(-0.2, 16.75)
+    ax.set_ylim(0.75, 4.7)
     return fig, ax
 
 
@@ -497,7 +502,7 @@ def plot_finite_difference_slope(ax=None):
     ax.set_ylim(0, 8)
     ax.set_xticks([t0, t1], ["$t_i$", "$t_{i+1}$"])
     ax.set_yticks([v(t0), v(t1)], ["$v(t_i)$", "$v(t_{i+1})$"])
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left")
     return fig, ax
 
 
@@ -693,8 +698,12 @@ def plot_false_position_line(f, xl, xu, ax=None, root=None):
     fig, ax = plot_bracket(f, xl, xu, ax=ax, root=root)
     fl, fu = f(xl), f(xu)
     xr = xu - fu * (xl - xu) / (fl - fu)
-    ax.plot([xl, xu], [fl, fu], color=COLORS["primary"], lw=2, ls="--", label="false-position line")
-    ax.plot([xr], [0], "s", color="k", ms=7, label=f"$x_r$ = {xr:.6g}")
+    ax.plot([xl, xu], [fl, fu], color=COLORS["primary"], lw=2.2, ls="--", label="false-position line",
+            zorder=5)
+    for xb, fb in ((xl, fl), (xu, fu)):                 # the two similar triangles
+        ax.plot([xb, xb], [0, fb], color=COLORS["grey"], lw=1.4, ls=":", zorder=4)
+        ax.plot([xb], [fb], "o", color=COLORS["primary"], ms=6, zorder=6)
+    ax.plot([xr], [0], "s", color="k", ms=7, label=f"$x_r$ = {xr:.6g}", zorder=7)
     ax.legend(loc="upper left")
     return fig, ax
 

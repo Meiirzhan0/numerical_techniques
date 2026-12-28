@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import warnings
 
+import re
 import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
@@ -23,7 +24,7 @@ from . import optimization as opt
 from . import plotting as P
 from .errors import NumtechError
 
-__all__ = ["show_source", "parse_numbers", "parse_function_xy", "interpolation_calculator",
+__all__ = ["capitalize_label", "show_source", "parse_numbers", "parse_function_xy", "interpolation_calculator",
            "optimization_calculator", "html_table"]
 
 _TRANSFORMS = standard_transformations + (convert_xor, implicit_multiplication_application)
@@ -50,13 +51,23 @@ def parse_function_xy(text: str):
     return expr, (lambda p: fn(p[0], p[1]))
 
 
+def capitalize_label(text: str) -> str:
+    """Capitalize a table label that starts with an ordinary word ("order 2" -> "Order 2").
+
+    Labels that start with a symbol or a variable name ("x<sub>i</sub>", "f(x)", "n", "x_new")
+    are left unchanged.
+    """
+    m = re.match(r"([a-z]{3,})(?=$|[\s,:;.\-–])", text)
+    return text[0].upper() + text[1:] if m else text
+
+
 def html_table(header, rows, fmt="{:.8g}") -> str:
-    """Small HTML table in the course style."""
+    """Small HTML table in the course style (headers and text cells start with a capital letter)."""
     def cell(v):
         if isinstance(v, (float, np.floating)):
             return "" if np.isnan(v) else fmt.format(v)
-        return str(v)
-    head = "".join(f"<th>{h}</th>" for h in header)
+        return capitalize_label(v) if isinstance(v, str) else str(v)
+    head = "".join(f"<th>{capitalize_label(str(h))}</th>" for h in header)
     body = "".join("<tr>" + "".join(f"<td>{cell(v)}</td>" for v in r) + "</tr>" for r in rows)
     return f"<table class='nt-table'><tr>{head}</tr>{body}</table>"
 
