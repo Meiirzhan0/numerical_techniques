@@ -1,0 +1,2 @@
+# Lecture 11 – neutral colour cycle (dark blue, slate grey, black, light blue)
+axes.prop_cycle     : cycler('color', ['1f4e79', '6e7f8d', '111111', '7fa7c9', 'a0a0a0'])

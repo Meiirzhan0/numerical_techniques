@@ -81,11 +81,13 @@ def use_course_style(lecture: int | None = None, inject_css: bool = True, quiet:
     import warnings
     warnings.filterwarnings("ignore", category=mpl.MatplotlibDeprecationWarning)
     plt.style.use("default")
-    for f in mpl_style_files(lecture):
-        plt.style.use(f)
+    files = mpl_style_files(lecture)
+    plt.style.use(files[0])                       # global course style
     mpl.rcParams["axes.prop_cycle"] = mpl.cycler(color=[COLORS[k] for k in
                                                         ("primary", "accent", "green", "gold",
                                                          "purple", "grey")])
+    for f in files[1:]:                           # lecture overrides (may change the colour cycle)
+        plt.style.use(f)
     if inject_css:
         try:
             from IPython.display import HTML, display
