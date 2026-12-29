@@ -622,13 +622,22 @@ def plot_total_error(f, df, x, h_values=None, ax=None):
 
 
 def x_axis_at_zero(ax):
-    """Draw the x-axis (with its ticks) on the line y = 0 when that line is in view."""
+    """Draw the x-axis line (with its ticks) on y = 0 when that line is in view.
+
+    The tick labels and the axis label stay at the bottom of the plot, so the curve never
+    runs over the numbers.
+    """
     lo, hi = ax.get_ylim()
     if lo < 0 < hi:
+        ax.set_ylim(lo, hi)
         ax.spines["bottom"].set_position(("data", 0))
         ax.spines["top"].set_visible(False)
-        ax.xaxis.set_label_coords(1.0, -0.02)
-        ax.xaxis.label.set_horizontalalignment("right")
+        ax.tick_params(axis="x", labelbottom=False)
+        labels = ax.secondary_xaxis("bottom")
+        labels.spines["bottom"].set_visible(False)
+        labels.tick_params(axis="x", length=0)
+        labels.set_xlabel(ax.get_xlabel())
+        ax.set_xlabel("")
     return ax
 
 
