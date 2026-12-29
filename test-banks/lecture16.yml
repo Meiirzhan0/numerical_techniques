@@ -50,7 +50,7 @@ questions:
     options:
       - text: "0.4621"
         correct: true
-        feedback: "Correct – the true relative error is 33.3 %."
+        feedback: "Correct – the true relative error is 33.3%."
       - text: "0.3584"
         feedback: "That is the estimate from the wider interval [1, 6]."
       - text: "0.6931"
@@ -110,7 +110,7 @@ questions:
       - text: "The estimate is useful: it has the same order of magnitude as the true error."
         correct: true
         feedback: "Correct – the ratio is about 2."
-      - text: "The estimate is useless because it differs from the true error by 50 %."
+      - text: "The estimate is useless because it differs from the true error by 50%."
         feedback: "Error estimates are judged by order of magnitude."
       - text: "The quadratic interpolation must contain a programming error."
         feedback: "Both numbers are correct; $R_2$ is only an estimate."

@@ -25,16 +25,16 @@ questions:
     topic: statistics
     prompt: "For normally distributed data, about what fraction lies within $\\bar y \\pm 2s_y$?"
     options:
-      - text: "95 %"
+      - text: "95%"
         correct: true
         feedback: "Correct (68–95–99.7 rule)."
-      - text: "68 %"
+      - text: "68%"
         feedback: "That is ±1 s_y."
-      - text: "99.7 %"
+      - text: "99.7%"
         feedback: "That is ±3 s_y."
-      - text: "50 %"
+      - text: "50%"
         feedback: "No."
-    explanation: "68 % within one, 95 % within two, 99.7 % within three standard deviations."
+    explanation: "68% within one, 95% within two, 99.7% within three standard deviations."
 
   - id: lsq-why
     topic: least squares
@@ -86,14 +86,14 @@ questions:
     topic: error measures
     prompt: "A fit has $r^2 = 0.868$. This means that"
     options:
-      - text: "86.8 % of the original uncertainty (S_t) is explained by the model"
+      - text: "86.8% of the original uncertainty (S_t) is explained by the model"
         correct: true
         feedback: "Correct."
-      - text: "86.8 % of the points lie on the line"
+      - text: "86.8% of the points lie on the line"
         feedback: "No."
       - text: "the slope is 0.868"
         feedback: "No."
-      - text: "the residuals are 13.2 % of the data"
+      - text: "the residuals are 13.2% of the data"
         feedback: "Not exactly."
     explanation: "$r^2 = (S_t - S_r)/S_t$."
 

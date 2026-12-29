@@ -44,14 +44,14 @@ questions:
     options:
       - text: "6.325"
         correct: true
-        feedback: "Correct: $v_T = \\sqrt{gm/b}$."
+        feedback: "Correct: $v_T = \\sqrt{mg/b}$."
       - text: "40.000"
-        feedback: "That is $gm/b$ – take the square root."
+        feedback: "That is $mg/b$ – take the square root."
       - text: "0.158"
-        feedback: "That is $\\sqrt{b/(gm)}$ – inverted."
+        feedback: "That is $\\sqrt{b/(mg)}$ – inverted."
       - text: "2.000"
-        feedback: "Check the formula $v_T = \\sqrt{gm/b}$."
-    explanation: "At terminal speed $dv/dt = 0$, so $mg = bv_T^2$ and $v_T = \\sqrt{gm/b} = \\sqrt{40} = 6.325$ m/s."
+        feedback: "Check the formula $v_T = \\sqrt{mg/b}$."
+    explanation: "At terminal speed $dv/dt = 0$, so $mg = bv_T^2$ and $v_T = \\sqrt{mg/b} = \\sqrt{40} = 6.325$ m/s."
 
   - id: finite-difference-111
     topic: Euler's method

@@ -236,8 +236,7 @@ def random_search(f: Objective, bounds, p0, n_iter: int = 20000, seed=None) -> O
     """Random search for the maximum of ``f`` inside a box.
 
     Repeats :func:`random_search_step` ``n_iter`` times.  The returned ``path``
-    keeps only the points where the estimate changed (``DeleteDuplicates`` in
-    the original slides).
+    keeps only the points where the estimate changed.
 
     Parameters
     ----------
@@ -482,7 +481,7 @@ def univariate_step(f: Objective, p, delta: float = 1e-3):
     Returns
     -------
     points : ndarray, shape (n, n)
-        The point after each 1-D move (``Sow`` in the original code); the last
+        The point after each 1-D move; the last
         row is the result of the cycle.
     """
     p = as_point(p).copy()
@@ -519,7 +518,7 @@ def point_along(p, direction, h: float) -> np.ndarray:
     .. math:: x = x_0 + \frac{\partial f}{\partial x} h,\qquad
               y = y_0 + \frac{\partial f}{\partial y} h
 
-    (``xyFromh`` in the original slides; the gradient is used as direction.)
+    (The gradient is used as the direction.)
     """
     return as_point(p) + float(h) * as_point(direction, name="direction")
 

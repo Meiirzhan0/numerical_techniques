@@ -7,7 +7,7 @@ Conventions used throughout the course
 * The points do **not** have to be equally spaced or sorted.
 * Newton coefficients are called :math:`b_0, b_1, \dots, b_n`
   (:math:`b_k = f[x_k, \dots, x_0]`, the finite divided differences).
-* Relative errors are returned as fractions (``0.483`` means 48.3 %).
+* Relative errors are returned as fractions (``0.483`` means 48.3%).
 
 Symbolic (SymPy) versions of the same formulas live in :mod:`numtech.symbolic`.
 """
@@ -127,8 +127,7 @@ def quadratic_interp(p0, p1, p2, x, verbose: bool = False):
 
     .. math:: f_2(x) = b_0 + b_1 (x-x_0) + b_2 (x-x_0)(x-x_1)
 
-    If ``verbose`` is true, the coefficients are printed (``Echo`` in the
-    original slides).
+    If ``verbose`` is true, the coefficients are printed.
 
     Examples
     --------

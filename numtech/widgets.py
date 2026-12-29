@@ -23,6 +23,7 @@ __all__ = [
     "player", "view_controls", "surface_viewer", "surface_path_player", "population_player",
     "convergence_player", "gradient_explorer", "steepest_ascent_explorer",
     "random_search_explorer", "interpolation_explorer", "lagrange_basis_explorer",
+    "random_example", "evolution_explorer",
 ]
 
 _LAYOUT = W.Layout(width="420px")
@@ -231,3 +232,62 @@ def lagrange_basis_explorer(xs, ys=None):
 
     out = W.interactive_output(draw, {"i": i, "show_all": show_all})
     return W.VBox([W.HBox([i, show_all]), out])
+
+
+def random_example(make, draw, seed=0, button="New random example"):
+    """Show a random example with a button that draws a new one.
+
+    ``make(rng)`` creates the example from a NumPy random generator; ``draw(example)`` plots it.
+    The first example uses ``seed``, so the slide always opens with the same picture.
+    """
+    out = W.Output()
+    btn = W.Button(description=button, layout=W.Layout(width="auto"))
+
+    def show(example):
+        with out:
+            out.clear_output(wait=True)
+            draw(example)
+            plt.show()
+
+    btn.on_click(lambda _: show(make(np.random.default_rng())))
+    show(make(np.random.default_rng(seed)))
+    return W.VBox([btn, out])
+
+
+def evolution_explorer(evolve, draw, seed=0, description="generation",
+                       button="New random population"):
+    """Step through an evolution (e.g. a genetic algorithm) and restart it from a new random population.
+
+    ``evolve(rng)`` returns a list with one item per generation (e.g. the best individual);
+    ``draw(item)`` plots one item.  The first run uses ``seed``, so the slide always opens with
+    the same result; the button reruns the evolution from a new random population.
+    """
+    history = evolve(np.random.default_rng(seed))
+    n = len(history)
+    slider = W.IntSlider(value=n - 1, min=0, max=n - 1, description=description,
+                         continuous_update=False, style=_STYLE, layout=_LAYOUT)
+    btn = W.Button(description=button, layout=W.Layout(width="auto"))
+    out = W.Output()
+
+    def redraw(*_):
+        with out:
+            out.clear_output(wait=True)
+            draw(history[slider.value])
+            plt.show()
+
+    def restart(_):
+        btn.disabled, btn.description = True, "Running…"
+        history[:] = evolve(np.random.default_rng())
+        btn.disabled, btn.description = False, button
+        if slider.value == n - 1:
+            redraw()
+        else:
+            slider.value = n - 1            # triggers redraw
+
+    slider.observe(redraw, "value")
+    btn.on_click(restart)
+    redraw()
+    return W.VBox([W.HBox([slider, btn]), out])
+
+
+__lectures__ = {"random_example": [13], "evolution_explorer": [13]}

@@ -31,7 +31,8 @@ def test_no_obsolete_references():
 
 def test_no_mathematica_style_material():
     """The course is plain Python: no Mathematica references and no Mathematica-style helper functions."""
-    bad = re.compile(r"Mathematica\b|Wolfram|\bnest(_list|_while|_while_list)?\(|numtech\.functional|functional as")
+    bad = re.compile(r"Mathematica\b|Wolfram|\bnest(_list|_while|_while_list)?\(|numtech\.functional|functional as"
+                     r"|original slides|original code|\bSow\b|\bEcho\b|DeleteDuplicates|xyFromh")
     for nb_path in NOTEBOOKS:
         for cell in nbformat.read(nb_path, as_version=4).cells:
             assert not bad.search(cell.source), f"{nb_path.name}: {bad.search(cell.source).group()}"

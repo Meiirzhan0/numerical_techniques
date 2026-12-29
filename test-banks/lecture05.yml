@@ -49,7 +49,7 @@ questions:
     options:
       - text: "0.552409"
         correct: true
-        feedback: "Correct – already within 0.013 % of the root."
+        feedback: "Correct – already within 0.013% of the root."
       - text: "0.55"
         feedback: "That is the bisection estimate."
       - text: "0.552480"

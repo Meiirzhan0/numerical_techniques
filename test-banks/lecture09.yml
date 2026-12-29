@@ -79,7 +79,7 @@ questions:
         feedback: "It needs about $n^3$ flops instead of $\\tfrac{2}{3}n^3$."
       - text: "it is iterative"
         feedback: "It is a direct method."
-    explanation: "No back substitution is required, but about 50 % more work."
+    explanation: "No back substitution is required, but about 50% more work."
 
   - id: newton-linear
     topic: nonlinear systems

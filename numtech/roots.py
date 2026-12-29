@@ -5,7 +5,7 @@ Bracketing methods keep an interval :math:`[x_l, x_u]` with
 the single-step functions (``*_step``) return plain tuples so that one
 iteration can be shown and checked on its own (or repeated in a ``for`` loop).
 
-Relative errors are fractions (``1e-6`` = 0.0001 %).
+Relative errors are fractions (``1e-6`` = 0.0001%).
 """
 from __future__ import annotations
 

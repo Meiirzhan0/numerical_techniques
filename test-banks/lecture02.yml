@@ -54,7 +54,7 @@ questions:
 
   - id: while-loop
     topic: loops
-    prompt: "A capital of 1000 grows by 5 % per year. Which loop finds the number of years until it exceeds 2000?"
+    prompt: "A capital of 1000 grows by 5% per year. Which loop finds the number of years until it exceeds 2000?"
     options:
       - text: "`while balance < 2000:` multiply by 1.05 and count the years"
         correct: true
@@ -64,7 +64,7 @@ questions:
       - text: "`np.arange(1000, 2000, 1.05)`"
         feedback: "That creates evenly spaced numbers, not compound growth."
       - text: "No loop is needed: the answer is 20 years."
-        feedback: "At 5 % compound interest it takes 15 years."
+        feedback: "At 5% compound interest it takes 15 years."
     explanation: "Use `for` for a known number of steps and `while` to repeat until a condition fails – the pattern of iterative methods."
 
   - id: boolean-mask
@@ -131,12 +131,12 @@ questions:
     topic: error definitions
     prompt: "A bridge is measured as 9999 cm and a rivet as 9 cm; the true values are 10 000 cm and 10 cm. What are the true percent relative errors?"
     options:
-      - text: "0.01 % (bridge) and 10 % (rivet)"
+      - text: "0.01% (bridge) and 10% (rivet)"
         correct: true
         feedback: "Correct – the same 1 cm error matters far more for the rivet."
-      - text: "1 % and 1 %"
+      - text: "1% and 1%"
         feedback: "The true errors are both 1 cm; divide by the true values."
-      - text: "10 % and 0.01 %"
+      - text: "10% and 0.01%"
         feedback: "Swapped."
       - text: "1 cm and 1 cm"
         feedback: "These are the true errors $E_t$, not the relative errors."
@@ -163,12 +163,12 @@ questions:
         correct: true
         feedback: "Correct – the 6-term estimate is 1.648698."
       - text: "3"
-        feedback: "After 3 terms $\\varepsilon_a$ = 7.69 %, still above 0.05 %."
+        feedback: "After 3 terms $\\varepsilon_a$ = 7.69%, still above 0.05%."
       - text: "4"
-        feedback: "After 4 terms $\\varepsilon_a$ = 1.27 %."
+        feedback: "After 4 terms $\\varepsilon_a$ = 1.27%."
       - text: "8"
         feedback: "Iteration stops earlier."
-    explanation: "$\\varepsilon_s = 0.05\\%$; the approximate errors are 33.3, 7.69, 1.27, 0.158, 0.0158 % for 2–6 terms."
+    explanation: "$\\varepsilon_s = 0.05\\%$; the approximate errors are 33.3, 7.69, 1.27, 0.158, 0.0158% for 2–6 terms."
 
   - id: ea-vs-et
     topic: iterative methods
@@ -178,7 +178,7 @@ questions:
         correct: true
         feedback: "Correct."
       - text: "$|\\varepsilon_a|$ is always smaller."
-        feedback: "Compare e.g. 33.3 % with 9.02 % after two terms."
+        feedback: "Compare e.g. 33.3% with 9.02% after two terms."
       - text: "They are always equal."
         feedback: "They are computed differently."
       - text: "$\\varepsilon_a$ cannot be computed without the true value."

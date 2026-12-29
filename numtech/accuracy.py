@@ -7,7 +7,7 @@ r"""Errors in numerical computations (Lectures 2–3, Chapra §3.3–3.4, 4.1–
 * finite-difference approximations of the first derivative;
 * computer number representation (integer words, floating-point parts).
 
-Relative errors are **fractions** (``0.05`` = 5 %); use ``f"{e:.3%}"`` to print
+Relative errors are **fractions** (``0.05`` = 5%); use ``f"{e:.3%}"`` to print
 them as percentages.
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ def approx_relative_error(previous: float, current: float) -> float:
 
 
 def stopping_criterion(n_sig_figs: int) -> float:
-    r"""Scarborough criterion :math:`\varepsilon_s = 0.5\times10^{2-n}\,\%`, as a fraction.
+    r"""Scarborough criterion :math:`\varepsilon_s = 0.5\times10^{2-n}\%`, as a fraction.
 
     If :math:`|\varepsilon_a| < \varepsilon_s` the result is correct to at least
     ``n`` significant figures.

@@ -10,7 +10,7 @@ from rest with a drag force :math:`b v^2`,
 
 .. math:: m\frac{dv}{dt} = m g - b v^2, \qquad v(0) = 0,
 
-with the exact solution :math:`v(t) = \sqrt{gm/b}\,\tanh\!\left(\sqrt{gb/m}\,t\right)`.
+with the exact solution :math:`v(t) = \sqrt{mg/b}\,\tanh\!\left(\sqrt{gb/m}\,t\right)`.
 """
 from __future__ import annotations
 
@@ -78,13 +78,13 @@ def parachutist_rhs(m: float, b: float, g: float = 9.81) -> Callable[[float, flo
 
 
 def parachutist_exact(t, m: float, b: float, g: float = 9.81):
-    r"""Exact solution :math:`v(t) = \sqrt{gm/b}\,\tanh(\sqrt{gb/m}\,t)`."""
+    r"""Exact solution :math:`v(t) = \sqrt{mg/b}\,\tanh(\sqrt{gb/m}\,t)`."""
     t = np.asarray(t, dtype=float)
     return np.sqrt(g * m / b) * np.tanh(np.sqrt(g * b / m) * t)
 
 
 def terminal_velocity(m: float, b: float, g: float = 9.81) -> float:
-    r"""Terminal velocity :math:`\sqrt{gm/b}` (the limit of :math:`v(t)` as :math:`t\to\infty`)."""
+    r"""Terminal velocity :math:`\sqrt{mg/b}` (the limit of :math:`v(t)` as :math:`t\to\infty`)."""
     return float(np.sqrt(g * m / b))
 
 

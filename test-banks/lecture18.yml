@@ -89,7 +89,7 @@ questions:
         correct: true
         feedback: "Correct."
       - text: "removes all oscillations"
-        feedback: "The ~9 % overshoot remains."
+        feedback: "The ~9% overshoot remains."
       - text: "makes the series diverge"
         feedback: "No."
       - text: "has no effect"

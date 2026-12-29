@@ -621,6 +621,17 @@ def plot_total_error(f, df, x, h_values=None, ax=None):
     return fig, ax
 
 
+def x_axis_at_zero(ax):
+    """Draw the x-axis (with its ticks) on the line y = 0 when that line is in view."""
+    lo, hi = ax.get_ylim()
+    if lo < 0 < hi:
+        ax.spines["bottom"].set_position(("data", 0))
+        ax.spines["top"].set_visible(False)
+        ax.xaxis.set_label_coords(1.0, -0.02)
+        ax.xaxis.label.set_horizontalalignment("right")
+    return ax
+
+
 def plot_bracket(f, xl, xu, ax=None, estimate=None, root=None, n=400, title=None):
     """Bisection plot: function on [xl, xu], area below/above the axis shaded.
 
@@ -633,7 +644,6 @@ def plot_bracket(f, xl, xu, ax=None, estimate=None, root=None, n=400, title=None
     ax.plot(xx, yy, color=COLORS["true"], lw=2)
     ax.fill_between(xx, yy, 0, where=yy < 0, color=COLORS["accent"], alpha=0.45, interpolate=True)
     ax.fill_between(xx, yy, 0, where=yy >= 0, color=COLORS["green"], alpha=0.45, interpolate=True)
-    ax.axhline(0, color="k", lw=0.9)
     if root is not None and xl <= root <= xu:
         ax.plot(root, 0, "o", color=COLORS["primary"], ms=9, zorder=5, label="root")
     if estimate is not None:
@@ -645,6 +655,7 @@ def plot_bracket(f, xl, xu, ax=None, estimate=None, root=None, n=400, title=None
     ax.set_xlim(xl, xu)
     ax.set_xlabel("$x$")
     ax.set_ylabel("$f(x)$")
+    x_axis_at_zero(ax)
     if title:
         ax.set_title(title)
     return fig, ax
@@ -674,7 +685,8 @@ def plot_error_history(true_errors=None, approx_errors=None, ax=None, logy=False
 
 __all__ += ["plot_modeling_process", "plot_parachutist_forces", "plot_finite_difference_slope",
             "plot_euler_vs_exact", "plot_speedometer", "plot_accuracy_precision",
-            "plot_taylor_approximations", "plot_total_error", "plot_bracket", "plot_error_history"]
+            "plot_taylor_approximations", "plot_total_error", "plot_bracket", "plot_error_history",
+            "x_axis_at_zero"]
 
 __lectures__ = {
     **{n: [12] for n in ("evaluate_grid", "plot_surface", "plot_surface_path", "plot_contour_path",
@@ -686,6 +698,7 @@ __lectures__ = {
     "plot_finite_difference_slope": [1], "plot_euler_vs_exact": [1, 2],
     "plot_speedometer": [2], "plot_accuracy_precision": [2], "plot_taylor_approximations": [3],
     "plot_total_error": [3], "plot_bracket": [4], "plot_error_history": [2, 4],
+    "x_axis_at_zero": [4, 5, 6, 7],
 }
 
 
@@ -724,6 +737,7 @@ def plot_cobweb(g, history, xlim, ax=None, root=None):
         ax.plot([root], [root], "o", color=COLORS["green"], ms=9, label="root")
     ax.set_xlim(*xlim)
     ax.set_xlabel("$x$")
+    x_axis_at_zero(ax)
     ax.legend(loc="best")
     return fig, ax
 
@@ -733,7 +747,6 @@ def plot_newton_steps(f, df, history, xlim, ax=None, root=None, ylim=None):
     fig, ax = _ax2d(ax, figsize=(6.4, 4.0))
     xx = np.linspace(*xlim, 400)
     ax.plot(xx, [f(t) for t in xx], color=COLORS["true"], lw=2.2, label="$f(x)$")
-    ax.axhline(0, color="k", lw=0.8)
     for a, b in zip(history[:-1], history[1:]):
         if not (np.isfinite(a) and np.isfinite(b)):
             break
@@ -748,17 +761,23 @@ def plot_newton_steps(f, df, history, xlim, ax=None, root=None, ylim=None):
     if ylim:
         ax.set_ylim(*ylim)
     ax.set_xlabel("$x$")
+    x_axis_at_zero(ax)
     ax.legend(loc="best")
     return fig, ax
 
 
 def plot_iterates(series: Mapping[str, Sequence[float]], true_value=None, ax=None,
-                  ylabel="$x_r$", xlabel="Iteration"):
-    """Estimates vs iteration number for several methods (Lectures 6–7, 11)."""
+                  ylabel="$x_r$", xlabel="Iteration", linestyles=None):
+    """Estimates vs iteration number for several methods (Lectures 6–7, 11).
+
+    ``linestyles`` optionally maps a series name to a Matplotlib line style, e.g. ``{"Secant": "--"}``.
+    """
     fig, ax = _ax2d(ax, figsize=(6.4, 3.8))
     markers = "osD^v<>"
+    linestyles = linestyles or {}
     for k, (name, vals) in enumerate(series.items()):
-        ax.plot(range(len(vals)), vals, marker=markers[k % len(markers)], label=name)
+        ax.plot(range(len(vals)), vals, marker=markers[k % len(markers)], label=name,
+                ls=linestyles.get(name, "-"))
     if true_value is not None:
         ax.axhline(true_value, color="k", lw=1, ls="--", label="true value")
     ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))

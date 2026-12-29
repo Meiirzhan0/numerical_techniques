@@ -105,3 +105,4 @@
   padding: 5px 12px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.2);
 }
 .nt-autorun-status.nt-autorun-done { background: var(--nt-green, #2a9d8f); color: white; }
+.reveal .jp-collapseHeadingButton { display: none !important; }   /* no fold arrows next to headings */
