@@ -234,11 +234,12 @@ def lagrange_basis_explorer(xs, ys=None):
     return W.VBox([W.HBox([i, show_all]), out])
 
 
-def random_example(make, draw, seed=0, button="New random example"):
+def random_example(make, draw, seed=None, button="New random example", first=None):
     """Show a random example with a button that draws a new one.
 
     ``make(rng)`` creates the example from a NumPy random generator; ``draw(example)`` plots it.
-    The first example uses ``seed``, so the slide always opens with the same picture.
+    The first picture shows ``first`` if given, otherwise an example made with ``seed``
+    (``None``: different on every run).
     """
     out = W.Output()
     btn = W.Button(description=button, layout=W.Layout(width="auto"))
@@ -250,17 +251,17 @@ def random_example(make, draw, seed=0, button="New random example"):
             plt.show()
 
     btn.on_click(lambda _: show(make(np.random.default_rng())))
-    show(make(np.random.default_rng(seed)))
+    show(first if first is not None else make(np.random.default_rng(seed)))
     return W.VBox([btn, out])
 
 
-def evolution_explorer(evolve, draw, seed=0, description="generation",
+def evolution_explorer(evolve, draw, seed=None, description="generation",
                        button="New random population"):
     """Step through an evolution (e.g. a genetic algorithm) and restart it from a new random population.
 
     ``evolve(rng)`` returns a list with one item per generation (e.g. the best individual);
-    ``draw(item)`` plots one item.  The first run uses ``seed``, so the slide always opens with
-    the same result; the button reruns the evolution from a new random population.
+    ``draw(item)`` plots one item.  The first run uses ``seed`` (``None``: a different run every
+    time); the button reruns the evolution from a new random population.
     """
     history = evolve(np.random.default_rng(seed))
     n = len(history)
