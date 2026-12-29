@@ -211,7 +211,8 @@ def lagrange_basis_explorer(xs, ys=None):
     ys = np.ones_like(xs) if ys is None else np.asarray(ys, dtype=float)
     i = W.IntSlider(value=0, min=0, max=len(xs) - 1, description="$i$", continuous_update=False,
                     style=_STYLE)
-    show_all = W.Checkbox(value=False, description="show all terms L_i(x) f(x_i) and their sum")
+    show_all = W.Checkbox(value=False, description="show all terms and their sum", indent=False,
+                          layout=W.Layout(width="auto"))
 
     def draw(i, show_all):
         if show_all:
@@ -260,12 +261,12 @@ def evolution_explorer(evolve, draw, seed=None, description="generation",
     """Step through an evolution (e.g. a genetic algorithm) and restart it from a new random population.
 
     ``evolve(rng)`` returns a list with one item per generation (e.g. the best individual);
-    ``draw(item)`` plots one item.  The first run uses ``seed`` (``None``: a different run every
+    ``draw(item)`` plots one item.  The slider starts at the first generation.  The first run uses ``seed`` (``None``: a different run every
     time); the button reruns the evolution from a new random population.
     """
     history = evolve(np.random.default_rng(seed))
     n = len(history)
-    slider = W.IntSlider(value=n - 1, min=0, max=n - 1, description=description,
+    slider = W.IntSlider(value=0, min=0, max=n - 1, description=description,
                          continuous_update=False, style=_STYLE, layout=_LAYOUT)
     btn = W.Button(description=button, layout=W.Layout(width="auto"))
     out = W.Output()
@@ -280,10 +281,10 @@ def evolution_explorer(evolve, draw, seed=None, description="generation",
         btn.disabled, btn.description = True, "Running…"
         history[:] = evolve(np.random.default_rng())
         btn.disabled, btn.description = False, button
-        if slider.value == n - 1:
+        if slider.value == 0:
             redraw()
         else:
-            slider.value = n - 1            # triggers redraw
+            slider.value = 0                # triggers redraw
 
     slider.observe(redraw, "value")
     btn.on_click(restart)

@@ -24,7 +24,7 @@ questions:
   - id: nyquist
     topic: sampling
     prompt: "Samples are taken every 0.001 s. The highest detectable frequency (Nyquist) is"
-    verify: "FO.sampling_info(0.1, 100)['fmax']"
+    verify: "curvefit.sampling_info(0.1, 100)['fmax']"
     options:
       - text: "500.0"
         correct: true

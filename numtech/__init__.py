@@ -27,8 +27,9 @@ import any plotting or widget code, so they can be used in plain scripts.
 from . import errors, interpolation, optimization  # noqa: F401  (light, always available)
 from . import accuracy, odes, roots  # noqa: F401
 from . import fourier, integration, linalg, regression, splines  # noqa: F401
+from . import curvefit  # noqa: F401  (regression + interpolation + splines + fourier)
 
-__version__ = "1.4.6"
+__version__ = "1.5.0"
 
 #: Lecture in which each module is introduced (used by the function index).
 LECTURES = {

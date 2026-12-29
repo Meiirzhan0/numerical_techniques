@@ -106,3 +106,8 @@
 }
 .nt-autorun-status.nt-autorun-done { background: var(--nt-green, #2a9d8f); color: white; }
 .reveal .jp-collapseHeadingButton { display: none !important; }   /* no fold arrows next to headings */
+/* full-screen (presentation mode) button of the slideshow page */
+.nt-fullscreen-button { position: fixed; top: 6px; left: 8px; z-index: 1000; font-size: 18px; line-height: 1;
+  padding: 3px 7px; border: 1px solid #c9d2dc; border-radius: 4px; background: white; color: #1f4e79;
+  opacity: .55; cursor: pointer; }
+.nt-fullscreen-button:hover { opacity: 1; }

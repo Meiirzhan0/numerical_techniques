@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 MODULES = ["odes", "accuracy", "roots", "linalg", "optimization", "regression", "interpolation",
            "splines", "fourier", "integration", "symbolic", "plotting", "widgets", "tools", "exercises", "style",
            "errors"]
+CURVEFIT_MODULES = {"regression", "interpolation", "splines", "fourier"}   # imported together as numtech.curvefit
 MODULE_BLURB = {
     "odes": "Ordinary differential equations: Euler's method, Runge–Kutta methods (general form, RK2, RK4), step halving, adaptive step control, systems.",
     "accuracy": "Error definitions, stopping criterion, series and Taylor approximations, finite differences, number representation.",
@@ -397,9 +398,10 @@ def page_library(course, out):
             lecs = lecture_of(mod_name, name, course, mod)
             topic = topic_of(lecs)
             lec_links = ", ".join(f'<a href="lectures.html#lecture-{n}">Lecture {n}</a>' for n in lecs) or "all lectures"
+            shown = "curvefit" if mod_name in CURVEFIT_MODULES else mod_name     # name used in the lectures
             item = f'''
-<div class="fn" id="{mod_name}.{name}" data-search="{mod_name} {name} {first.lower()}">
-  <div class="sig">{"class " if inspect.isclass(obj) else ""}{mod_name}.{name}{html.escape(sig)}</div>
+<div class="fn" id="{mod_name}.{name}" data-search="{shown} {mod_name} {name} {first.lower()}">
+  <div class="sig">{"class " if inspect.isclass(obj) else ""}{shown}.{name}{html.escape(sig)}</div>
   <div>{first}</div>
   <div class="links muted">Used in: {lec_links} · module <code>numtech.{mod_name}</code> ·
      <a href="library/src/{mod_name}.html#L-{start}">source (line {start})</a> ·

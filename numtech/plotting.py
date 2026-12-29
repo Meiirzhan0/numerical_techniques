@@ -399,22 +399,22 @@ def plot_divided_difference_diagram(n: int = 3, ax=None):
             col = COLORS["primary"] if i == 0 else COLORS["grey"]
             ax.add_patch(FancyBboxPatch((cx - w / 2, cy - hgt / 2), w, hgt,
                                         boxstyle="round,pad=0.05", fc="white", ec=col, lw=1.8))
-            ax.text(cx, cy, label, ha="center", va="center", fontsize=10.5,
+            ax.text(cx, cy, label, ha="center", va="center", fontsize=14,
                     color=COLORS["primary"] if i == 0 else "k")
     for k in range(1, n + 1):
         for i in range(n + 1 - k):
             for src in ((i, k - 1), (i + 1, k - 1)):
                 (x0, y0), (x1, y1) = pos[src], pos[i, k]
                 ax.annotate("", xy=(x1 - w / 2, y1), xytext=(x0 + w / 2, y0),
-                            arrowprops=dict(arrowstyle="->", color=COLORS["accent"], lw=1.3))
+                            arrowprops=dict(arrowstyle="->", color=COLORS["grey"], lw=1.3))
     for k, name in enumerate(["values", "first", "second", "third", "fourth", "fifth"][:n + 1]):
-        ax.text(k * 2.4, 0.75, name, ha="center", fontsize=11, color=COLORS["muted"]
+        ax.text(k * 2.4, 0.75, name, ha="center", fontsize=14, color=COLORS["muted"]
                 if "muted" in COLORS else "#5d6b7a")
-    ax.text(-1.3, -0.0, "$b_k$ →", fontsize=11, color=COLORS["primary"], va="center")
+    ax.text(-1.3, -0.0, "$b_k$ →", fontsize=14, color=COLORS["primary"], va="center")
     ax.set_xlim(-1.6, n * 2.4 + 1.2)
     ax.set_ylim(-(n + 0.6), 1.1)
     ax.set_title("Recursive computation of finite divided differences "
-                 "(top diagonal = Newton coefficients)", fontsize=11)
+                 "(top diagonal = Newton coefficients)", fontsize=14)
     return fig, ax
 
 

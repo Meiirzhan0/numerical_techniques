@@ -107,6 +107,38 @@ export const plugin: JupyterFrontEndPlugin<void> = {
 
       Rise.registerCommands(app.commands, notebookPanel, trans);
 
+      // numtech addition: presentation mode. Browsers only allow full screen after a user
+      // action, so the first key press or click on the slideshow page switches to full
+      // screen (once; Esc leaves it, and the ⛶ button brings it back).
+      const enterFullScreen = () => {
+        const el = document.documentElement as any;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => undefined);
+        }
+      };
+      const onFirstAction = (event: Event) => {
+        if (event instanceof KeyboardEvent && event.key === 'Escape') {
+          return;
+        }
+        enterFullScreen();
+        window.removeEventListener('keydown', onFirstAction, true);
+        window.removeEventListener('pointerdown', onFirstAction, true);
+      };
+      window.addEventListener('keydown', onFirstAction, true);
+      window.addEventListener('pointerdown', onFirstAction, true);
+      const fsButton = document.createElement('button');
+      fsButton.className = 'nt-fullscreen-button';
+      fsButton.title = 'Full screen';
+      fsButton.textContent = '⛶';
+      fsButton.addEventListener('click', () =>
+        document.fullscreenElement ? document.exitFullscreen() : enterFullScreen()
+      );
+      document.body.appendChild(fsButton);
+      document.addEventListener('fullscreenchange', () => {
+        fsButton.style.display = document.fullscreenElement ? 'none' : '';
+        window.dispatchEvent(new Event('resize'));
+      });
+
       // numtech addition: `"rise": {"autorun": true}` in the notebook metadata runs all
       // code cells (without moving the selection) once the kernel is ready, like the
       // `autorun` option of classic RISE. Needed in JupyterLite, where each slideshow
@@ -116,16 +148,31 @@ export const plugin: JupyterFrontEndPlugin<void> = {
         if (!meta.autorun) {
           return;
         }
+        // small status badge so the audience knows the interactive parts are being prepared
+        const badge = document.createElement('div');
+        badge.className = 'nt-autorun-status';
+        badge.textContent = '⏳ Starting Python…';
+        document.body.appendChild(badge);
         await notebookPanel.sessionContext.ready;
-        for (const cell of notebookPanel.content.widgets) {
-          if (cell.model.type === 'code') {
-            try {
-              await CodeCell.execute(cell as CodeCell, notebookPanel.sessionContext);
-            } catch (reason) {
-              console.error('RISE autorun: cell execution failed', reason);
-            }
+        const codeCells = notebookPanel.content.widgets.filter(
+          cell => cell.model.type === 'code'
+        );
+        let done = 0;
+        for (const cell of codeCells) {
+          badge.textContent =
+            done === 0
+              ? '⏳ Starting Python and loading the course library…'
+              : `⏳ Running the code: ${done} / ${codeCells.length}`;
+          try {
+            await CodeCell.execute(cell as CodeCell, notebookPanel.sessionContext);
+          } catch (reason) {
+            console.error('RISE autorun: cell execution failed', reason);
           }
+          done += 1;
         }
+        badge.textContent = '✓ Interactive content ready';
+        badge.classList.add('nt-autorun-done');
+        setTimeout(() => badge.remove(), 4000);
       });
 
       if (palette) {
