@@ -306,7 +306,7 @@ def plot_interpolants(points, curves: Mapping[str, Callable] | None = None, true
 
 def plot_lagrange_terms(xs, ys, xlim=None, ax=None, title=None):
     """Each term :math:`L_i(x) f(x_i)` and their sum (the interpolating polynomial)."""
-    fig, ax = _ax2d(ax)
+    fig, ax = _ax2d(ax, figsize=(7, 3.6))
     xs = np.asarray(xs, dtype=float)
     ys = np.asarray(ys, dtype=float)
     if xlim is None:
@@ -326,7 +326,7 @@ def plot_lagrange_terms(xs, ys, xlim=None, ax=None, title=None):
     ax.axhline(0, color="#999", lw=0.8)
     ax.set_xlim(*xlim)
     ax.set_xlabel("$x$")
-    ax.legend(loc="best", fontsize=9)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=9)
     if title:
         ax.set_title(title)
     return fig, ax
@@ -615,8 +615,8 @@ def plot_total_error(f, df, x, h_values=None, ax=None):
     ax.annotate("point of diminishing returns", xy=(h[k], ec[k]), xytext=(1e-14, ec[k] * 1e-2),
                 arrowprops=dict(arrowstyle="->"), fontsize=10)
     ax.set_ylim(ec[k] * 1e-3, None)
-    ax.set_xlabel("step size $h$")
-    ax.set_ylabel("absolute error of $f'(x)$")
+    ax.set_xlabel("Step size $h$")
+    ax.set_ylabel("Absolute error of $f'(x)$")
     ax.legend(loc="upper center")
     return fig, ax
 
@@ -685,7 +685,7 @@ def plot_error_history(true_errors=None, approx_errors=None, ax=None, logy=False
         ax.set_yscale("log")
     ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
     ax.set_xlabel(xlabel)
-    ax.set_ylabel("relative error [%]")
+    ax.set_ylabel("Relative error [%]")
     ax.legend()
     if title:
         ax.set_title(title)

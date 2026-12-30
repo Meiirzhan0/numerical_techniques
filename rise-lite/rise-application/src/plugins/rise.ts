@@ -134,6 +134,60 @@ export const plugin: JupyterFrontEndPlugin<void> = {
         document.fullscreenElement ? document.exitFullscreen() : enterFullScreen()
       );
       document.body.appendChild(fsButton);
+      // numtech addition: long slides scroll. (1) A "more below" badge shows that a slide
+      // continues below the screen. (2) Re-drawing a widget plot briefly empties its output and
+      // the browser then jumps to the top of the slide; restore the reader's scroll position.
+      const moreBadge = document.createElement('button');
+      moreBadge.className = 'nt-more-below';
+      moreBadge.textContent = '▼ more below';
+      document.body.appendChild(moreBadge);
+      const presentSlide = (): HTMLElement | null => {
+        const all = document.querySelectorAll<HTMLElement>('.reveal .slides section.present');
+        return all.length ? all[all.length - 1] : null;
+      };
+      moreBadge.addEventListener('click', () => {
+        const sl = presentSlide();
+        if (sl) {
+          sl.scrollBy({ top: sl.clientHeight * 0.7, behavior: 'smooth' });
+        }
+      });
+      let lastUserScroll = 0;
+      let savedTop = 0;
+      let savedSlide: HTMLElement | null = null;
+      const markUser = () => {
+        lastUserScroll = Date.now();
+      };
+      ['wheel', 'touchmove', 'keydown'].forEach(ev => window.addEventListener(ev, markUser, true));
+      window.addEventListener(
+        'pointerdown',
+        ev => {
+          if ((ev.target as HTMLElement)?.tagName === 'SECTION' || ev.target === moreBadge) {
+            markUser(); // dragging the scroll bar
+          }
+        },
+        true
+      );
+      moreBadge.addEventListener('click', markUser);
+      window.setInterval(() => {
+        const sl = presentSlide();
+        if (!sl) {
+          moreBadge.style.display = 'none';
+          return;
+        }
+        if (sl !== savedSlide) {
+          savedSlide = sl;
+          savedTop = sl.scrollTop;
+        } else if (Date.now() - lastUserScroll < 1500) {
+          savedTop = sl.scrollTop;
+        } else if (sl.scrollTop < savedTop - 5 && sl.scrollHeight - sl.clientHeight >= savedTop - 5) {
+          sl.scrollTop = savedTop; // the jump was caused by re-drawing, not by the reader
+        } else if (sl.scrollTop > savedTop) {
+          savedTop = sl.scrollTop;
+        }
+        const below = sl.scrollHeight - sl.clientHeight - sl.scrollTop > 12;
+        moreBadge.style.display = below ? '' : 'none';
+      }, 150);
+
       document.addEventListener('fullscreenchange', () => {
         fsButton.style.display = document.fullscreenElement ? 'none' : '';
         window.dispatchEvent(new Event('resize'));

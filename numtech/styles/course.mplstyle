@@ -15,7 +15,7 @@ font.size           : 12
 axes.titlesize      : 13
 axes.titleweight    : normal
 axes.labelsize      : 12
-mathtext.fontset    : cm
+mathtext.fontset    : dejavusans      # same typeface as the plain text in labels
 
 axes.facecolor      : white
 axes.edgecolor      : 444444

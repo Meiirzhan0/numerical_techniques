@@ -92,3 +92,5 @@
 .nt-panel { border: 1px solid #d9e1ea; border-radius: var(--nt-radius); padding: .5em; }
 
 /* Slideshow sizes and layout: see rise.css (variables at the top). */
+/* tables made with html_table: headings and values share one alignment (centred) */
+.jp-RenderedHTMLCommon table.nt-table th, .jp-RenderedHTMLCommon table.nt-table td { text-align: center !important; }

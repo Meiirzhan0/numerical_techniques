@@ -43,6 +43,11 @@
 /* ---------- code, outputs, prompts ------------------------------------ */
 .reveal .jp-InputPrompt, .reveal .jp-OutputPrompt,
 .reveal .jp-Collapser, .reveal .cm-gutters { display: none !important; }   /* no [12]: or line numbers */
+/* Hide code: a thin bar left of each code cell (blue on hover); clicking it collapses the code,
+   which then shows "Show code" again. */
+.reveal .jp-CodeCell .jp-InputArea .jp-InputCollapser, .reveal .jp-CodeCell .jp-Cell-inputCollapser {
+  display: block !important; width: 9px !important; min-width: 9px; cursor: pointer; border-radius: 3px; }
+.reveal .jp-CodeCell .jp-Cell-inputCollapser:hover { background: #9fb7cf; }
 /* Code hidden on purpose (illustrations): a small "Show code" button; clicking it expands the code. */
 .reveal .jp-InputPlaceholder { display: block !important; margin: .3em 0 .2em 0; height: auto !important;
   font-size: 14px !important; line-height: 1.4 !important; }
@@ -111,3 +116,8 @@
   padding: 3px 7px; border: 1px solid #c9d2dc; border-radius: 4px; background: white; color: #1f4e79;
   opacity: .55; cursor: pointer; }
 .nt-fullscreen-button:hover { opacity: 1; }
+/* "more below" badge: the slide continues below the screen (click or scroll down) */
+.nt-more-below { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 1000;
+  font-size: 15px; padding: 4px 14px; border-radius: 14px; border: 1px solid #1f4e79; background: #1f4e79;
+  color: white; opacity: .85; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.nt-more-below:hover { opacity: 1; }

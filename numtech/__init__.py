@@ -29,7 +29,7 @@ from . import accuracy, odes, roots  # noqa: F401
 from . import fourier, integration, linalg, regression, splines  # noqa: F401
 from . import curvefit  # noqa: F401  (regression + interpolation + splines + fourier)
 
-__version__ = "1.5.0"
+__version__ = "1.5.1"
 
 #: Lecture in which each module is introduced (used by the function index).
 LECTURES = {

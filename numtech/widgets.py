@@ -206,29 +206,39 @@ def interpolation_explorer(fun: Callable, nodes, xlim, x_eval=None, fun_label="f
 
 
 def lagrange_basis_explorer(xs, ys=None):
-    """Show one Lagrange basis polynomial L_i(x): 1 at x_i, 0 at the other nodes."""
+    """Show one Lagrange basis polynomial L_i(x): 1 at x_i, 0 at the other nodes.
+
+    The check box switches to all products L_i(x) f(x_i) together with their sum, the
+    interpolating polynomial f_n(x).  The axes stay fixed while i changes.
+    """
     xs = np.asarray(xs, dtype=float)
     ys = np.ones_like(xs) if ys is None else np.asarray(ys, dtype=float)
+    span = np.ptp(xs)
+    xx = np.linspace(xs.min() - 0.1 * span, xs.max() + 0.1 * span, 400)
+    basis = [itp.lagrange_basis(xs, k, xx) for k in range(len(xs))]
+    lo = min(min(b.min() for b in basis), 0.0)
+    hi = max(max(b.max() for b in basis), 1.0)
+    pad = 0.08 * (hi - lo)
+    ylim = (lo - pad, hi + pad)                       # one range for every i: no jumping axes
     i = W.IntSlider(value=0, min=0, max=len(xs) - 1, description="$i$", continuous_update=False,
                     style=_STYLE)
-    show_all = W.Checkbox(value=False, description="show all terms and their sum", indent=False,
-                          layout=W.Layout(width="auto"))
+    show_all = W.Checkbox(value=False, indent=False, layout=W.Layout(width="auto"),
+                          description="show all products Lᵢ(x)·f(xᵢ) and their sum fₙ(x)")
 
     def draw(i, show_all):
         if show_all:
             P.plot_lagrange_terms(xs, ys)
         else:
-            fig, ax = plt.subplots()
-            span = np.ptp(xs)
-            xx = np.linspace(xs.min() - 0.1 * span, xs.max() + 0.1 * span, 400)
-            ax.plot(xx, itp.lagrange_basis(xs, i, xx), color=P.COLORS["primary"],
-                    label=f"$L_{i}(x)$")
-            ax.plot(xs, [itp.lagrange_basis(xs, i, t) for t in xs], "o", color=P.COLORS["accent"],
-                    ms=9, label="values at the nodes")
+            fig, ax = plt.subplots(figsize=(7, 3.6))
+            ax.plot(xx, basis[i], color=P.COLORS["primary"], label=f"$L_{i}(x)$")
+            ax.plot(xs, [itp.lagrange_basis(xs, i, t) for t in xs], "o", color="k",
+                    ms=8, label="values at the nodes (1 at $x_i$, 0 elsewhere)")
             ax.axhline(0, color="#999", lw=0.8)
             ax.axhline(1, color="#999", lw=0.8, ls=":")
+            ax.set_xlim(xx[0], xx[-1])
+            ax.set_ylim(*ylim)
             ax.set_xlabel("$x$")
-            ax.legend()
+            ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
         plt.show()
 
     out = W.interactive_output(draw, {"i": i, "show_all": show_all})
