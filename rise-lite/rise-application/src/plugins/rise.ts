@@ -184,6 +184,16 @@ export const plugin: JupyterFrontEndPlugin<void> = {
         } else if (sl.scrollTop > savedTop) {
           savedTop = sl.scrollTop;
         }
+        // widget outputs never shrink while redrawing: keep their largest height so the
+        // slide content (and the reader's scroll position) does not jump
+        sl.querySelectorAll<HTMLElement>('.widget-output').forEach(el => {
+          const h = el.offsetHeight;
+          const seen = Number(el.dataset.ntMaxHeight || 0);
+          if (h > seen) {
+            el.dataset.ntMaxHeight = String(h);
+            el.style.minHeight = `${h}px`;
+          }
+        });
         const below = sl.scrollHeight - sl.clientHeight - sl.scrollTop > 12;
         moreBadge.style.display = below ? '' : 'none';
       }, 150);
